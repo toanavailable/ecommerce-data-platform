@@ -1,0 +1,2 @@
+﻿PS C:\Users\Lenovo\Downloads\02_Du_an\Chapter_1_data_foundation\session-01-submission\ecommerce-data-platform> git log --oneline
+49a0e87 (HEAD -> main) session-01: initial schema design
