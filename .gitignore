@@ -1,0 +1,35 @@
+# ---------- Bắt buộc theo đề bài ----------
+.env
+logs/
+*.pyc
+__pycache__/
+.venv/
+data/raw/
+data/reject/
+
+# Thư mục trên vẫn có trong repo nhờ file .gitkeep được add bằng:
+#   git add -f logs/.gitkeep data/raw/.gitkeep data/reject/.gitkeep
+
+# ---------- Python ----------
+*.py[cod]
+venv/
+env/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---------- PostgreSQL / dữ liệu ----------
+*.dump
+*.backup
+pgdata/
+data/staging/*
+!data/staging/.gitkeep
+
+# ---------- OS / IDE ----------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

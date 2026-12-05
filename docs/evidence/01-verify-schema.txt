@@ -1,0 +1,75 @@
+$ psql -U de_user -d ecommerce -f sql/student/verify_schema.sql
+== 1. Database đang kết nối
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ current_database 
+------------------
+ ecommerce
+(1 row)
+
+== 2. Danh sách bảng trong schema core (kỳ vọng 7 bảng)
+  table_name  
+--------------
+ categories
+ customers
+ order_items
+ order_status
+ orders
+ payments
+ products
+(7 rows)
+
+== 3. Primary key của từng bảng
+  table_name  |    pk_column    
+--------------+-----------------
+ categories   | category_id
+ customers    | customer_id
+ order_items  | order_item_id
+ order_status | order_status_id
+ orders       | order_id
+ payments     | payment_id
+ products     | product_id
+(7 rows)
+
+== 4. Foreign key (bảng con -> bảng cha)
+   child_table    |   parent_table    |                                 definition                                  
+------------------+-------------------+-----------------------------------------------------------------------------
+ core.categories  | core.categories   | FOREIGN KEY (parent_category_id) REFERENCES core.categories(category_id)
+ core.products    | core.categories   | FOREIGN KEY (category_id) REFERENCES core.categories(category_id)
+ core.orders      | core.order_status | FOREIGN KEY (order_status_id) REFERENCES core.order_status(order_status_id)
+ core.orders      | core.customers    | FOREIGN KEY (customer_id) REFERENCES core.customers(customer_id)
+ core.order_items | core.products     | FOREIGN KEY (product_id) REFERENCES core.products(product_id)
+ core.order_items | core.orders       | FOREIGN KEY (order_id) REFERENCES core.orders(order_id)
+ core.payments    | core.orders       | FOREIGN KEY (order_id) REFERENCES core.orders(order_id)
+(7 rows)
+
+== 5. Số CHECK constraint mỗi bảng
+    table_name    | check_constraints 
+------------------+-------------------
+ core.categories  |                 1
+ core.customers   |                 4
+ core.products    |                 2
+ core.orders      |                 3
+ core.order_items |                 3
+ core.payments    |                 3
+(6 rows)
+
+== 6. Danh mục order_status
+ order_status_id | status_code | status_name  | is_final 
+-----------------+-------------+--------------+----------
+               1 | pending     | Chờ xác nhận | f
+               2 | confirmed   | Đã xác nhận  | f
+               3 | shipped     | Đang giao    | f
+               4 | delivered   | Đã giao      | t
+               5 | cancelled   | Đã hủy       | t
+               6 | returned    | Đã trả hàng  | t
+(6 rows)
+
+== 7. Business rule liên bảng: payment_date không trước order_date (kỳ vọng 0 dòng)
+ payment_code | payment_date | order_code | order_date 
+--------------+--------------+------------+------------
+(0 rows)
+

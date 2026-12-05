@@ -1,0 +1,100 @@
+// ERD Session 01 - E-commerce OLTP (7 bảng)
+// Cách dùng: mở https://dbdiagram.io/d -> dán toàn bộ file này -> Export PNG
+//            -> lưu thành docs/evidence/01-erd.png, dán link dbdiagram vào docs/evidence/README.md
+// Khớp 1-1 với sql/student/01_create_oltp.sql
+
+Project ecommerce_oltp {
+  database_type: 'PostgreSQL'
+  Note: 'Session 01 - E-commerce OLTP schema (core)'
+}
+
+Table core.order_status {
+  order_status_id integer [pk, increment]
+  status_code varchar(20) [not null, unique, note: 'pending | confirmed | shipped | delivered | cancelled | returned']
+  status_name varchar(50) [not null]
+  is_final boolean [not null]
+  sort_order smallint [not null]
+}
+
+Table core.categories {
+  category_id integer [pk, increment]
+  category_code varchar(12) [not null, unique, note: 'CAT000001']
+  category_name varchar(100) [not null, unique]
+  parent_category_id integer
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table core.customers {
+  customer_id integer [pk, increment]
+  customer_code varchar(12) [not null, unique, note: 'CUS000001']
+  full_name varchar(150) [not null]
+  email varchar(200) [not null, unique]
+  phone varchar(20)
+  customer_segment varchar(30) [not null, note: 'new | regular | vip']
+  city varchar(100)
+  status varchar(20) [not null, default: 'active']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  source_system varchar(50) [not null, default: 'manual']
+  ingested_at timestamptz [not null, default: `now()`]
+}
+
+Table core.products {
+  product_id integer [pk, increment]
+  product_code varchar(12) [not null, unique, note: 'PRD000001']
+  category_id integer [not null]
+  product_name varchar(200) [not null]
+  unit_price numeric(14,2) [not null, note: '>= 0']
+  cost_price numeric(14,2) [not null, note: '>= 0']
+  status varchar(20) [not null, default: 'active']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table core.orders {
+  order_id integer [pk, increment]
+  order_code varchar(12) [not null, unique, note: 'ORD000001']
+  customer_id integer [not null]
+  order_status_id integer [not null]
+  order_date timestamptz [not null, note: '<= now()']
+  channel varchar(20) [not null, note: 'web | mobile_app | marketplace | store']
+  shipping_city varchar(100)
+  total_amount numeric(14,2) [not null, default: 0, note: '>= 0']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table core.order_items {
+  order_item_id integer [pk, increment]
+  order_id integer [not null]
+  product_id integer [not null]
+  quantity integer [not null, note: '> 0']
+  unit_price numeric(14,2) [not null, note: '>= 0']
+  discount_amount numeric(14,2) [not null, default: 0, note: '<= unit_price * quantity']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (order_id, product_id) [unique]
+  }
+}
+
+Table core.payments {
+  payment_id integer [pk, increment]
+  payment_code varchar(12) [not null, unique, note: 'PAY000001']
+  order_id integer [not null]
+  payment_method varchar(20) [not null, note: 'credit_card | bank_transfer | e_wallet | cod']
+  payment_status varchar(20) [not null, note: 'pending | success | failed | refunded']
+  amount numeric(14,2) [not null, note: '>= 0']
+  payment_date timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+// Quan hệ 1 : N (cha < con)
+Ref: core.categories.category_id < core.categories.parent_category_id
+Ref: core.categories.category_id < core.products.category_id
+Ref: core.customers.customer_id < core.orders.customer_id
+Ref: core.order_status.order_status_id < core.orders.order_status_id
+Ref: core.orders.order_id < core.order_items.order_id
+Ref: core.products.product_id < core.order_items.product_id
+Ref: core.orders.order_id < core.payments.order_id

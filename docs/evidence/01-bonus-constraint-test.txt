@@ -1,0 +1,74 @@
+$ psql -U de_user -d ecommerce -f sql/student/test_constraints.sql
+BEGIN
+== Chuẩn bị dữ liệu hợp lệ
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+-> 4 INSERT hợp lệ ở trên phải thành công (DEFAULT tự điền created_at, updated_at, status...)
+ customer_code | status | source_system | created_at_filled 
+---------------+--------+---------------+-------------------
+ CUS000001     | active | manual        | t
+(1 row)
+
+
+== TEST 1: payments.amount âm -> phải bị chặn (chk_payments_amount)
+SAVEPOINT
+psql:/sql/student/test_constraints.sql:34: ERROR:  new row for relation "payments" violates check constraint "chk_payments_amount"
+DETAIL:  Failing row contains (4, PAY000001, 3, cod, success, -50000.00, 2026-12-05 11:02:03.733841+07, 2026-12-05 11:02:03.733841+07).
+ROLLBACK
+
+== TEST 2: order_items.quantity = 0 -> phải bị chặn (chk_order_items_quantity)
+SAVEPOINT
+psql:/sql/student/test_constraints.sql:43: ERROR:  new row for relation "order_items" violates check constraint "chk_order_items_quantity"
+DETAIL:  Failing row contains (4, 3, 2, 0, 10000000.00, 0.00, 2026-12-05 11:02:03.733841+07).
+ROLLBACK
+
+== TEST 3: order_date ở tương lai -> phải bị chặn (check_order_date)
+SAVEPOINT
+psql:/sql/student/test_constraints.sql:50: ERROR:  new row for relation "orders" violates check constraint "check_order_date"
+DETAIL:  Failing row contains (3, ORD000001, 4, 1, 2027-01-04 11:02:03.733841+07, web, null, 10000000.00, 2026-12-05 11:02:03.733841+07, 2026-12-05 11:02:03.733841+07).
+ROLLBACK
+
+== TEST 4: orders.total_amount âm -> phải bị chặn (chk_orders_total_amount)
+SAVEPOINT
+psql:/sql/student/test_constraints.sql:56: ERROR:  new row for relation "orders" violates check constraint "chk_orders_total_amount"
+DETAIL:  Failing row contains (3, ORD000001, 4, 1, 2026-12-04 11:02:03.733841+07, web, null, -1.00, 2026-12-05 11:02:03.733841+07, 2026-12-05 11:02:03.733841+07).
+ROLLBACK
+
+== TEST 5: discount lớn hơn giá trị dòng -> phải bị chặn (chk_order_items_discount)
+SAVEPOINT
+psql:/sql/student/test_constraints.sql:65: ERROR:  new row for relation "order_items" violates check constraint "chk_order_items_discount"
+DETAIL:  Failing row contains (5, 3, 2, 1, 100000.00, 200000.00, 2026-12-05 11:02:03.733841+07).
+ROLLBACK
+
+== TEST 6: payment_status ngoài danh mục -> phải bị chặn (chk_payments_status)
+SAVEPOINT
+psql:/sql/student/test_constraints.sql:73: ERROR:  new row for relation "payments" violates check constraint "chk_payments_status"
+DETAIL:  Failing row contains (5, PAY000002, 3, cod, done, 100000.00, 2026-12-05 11:02:03.733841+07, 2026-12-05 11:02:03.733841+07).
+ROLLBACK
+
+== TEST 7: order trỏ tới customer không tồn tại -> phải bị chặn (foreign key)
+SAVEPOINT
+psql:/sql/student/test_constraints.sql:80: ERROR:  insert or update on table "orders" violates foreign key constraint "orders_customer_id_fkey"
+DETAIL:  Key (customer_id)=(999999) is not present in table "customers".
+ROLLBACK
+
+== TEST 8: customer thiếu email -> phải bị chặn (NOT NULL)
+SAVEPOINT
+psql:/sql/student/test_constraints.sql:87: ERROR:  null value in column "email" of relation "customers" violates not-null constraint
+DETAIL:  Failing row contains (5, CUS000002, Trần Thị Bình, null, null, vip, null, active, 2026-12-05 11:02:03.733841+07, 2026-12-05 11:02:03.733841+07, manual, 2026-12-05 11:02:03.733841+07).
+ROLLBACK
+
+== TEST 9: email trùng -> phải bị chặn (UNIQUE)
+SAVEPOINT
+psql:/sql/student/test_constraints.sql:94: ERROR:  duplicate key value violates unique constraint "customers_email_key"
+DETAIL:  Key (email)=(an.nguyen@example.com) already exists.
+ROLLBACK
+
+== TEST 10: dữ liệu HỢP LỆ vẫn insert được bình thường
+INSERT 0 1
+INSERT 0 1
+ROLLBACK
+
+== Đã ROLLBACK: database trở lại trạng thái trống
