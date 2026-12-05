@@ -22,4 +22,4 @@
 
 ## Link repo GitHub
 
-<DÁN_LINK_REPO_GITHUB_VÀO_ĐÂY>
+https://github.com/toanavailable/ecommerce-data-platform
