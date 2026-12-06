@@ -1,74 +1,71 @@
 # ecommerce-data-platform
 
-Module **AI-Native Data Engineering – Data Engineering Foundation**
-Session 01 – Bài tập: Thiết kế Database & Khởi động hệ thống.
+Module **AI-Native Data Engineering – Data Engineering Foundation** (repo dùng xuyên suốt 8 buổi).
 
 ```
 SOURCES (CSV/JSON/API) -> RAW -> STAGING -> CORE (PostgreSQL OLTP) -> MART -> ANALYTICS
 ```
 
+## Tiến độ
+
+| Buổi | Nội dung | Trạng thái | Minh chứng |
+|---|---|---|---|
+| Session 01 – Lab | OLTP 6 bảng theo data contract ([`labs/session_01.md`](labs/session_01.md)) | ✅ | [`docs/evidence/lab01/`](docs/evidence/lab01/README.md) |
+| Session 01 – Bài tập MD01-B1 | Thiết kế 7 bảng, setup, reflection | ✅ (tag `session-01-homework`) | [`docs/evidence/README.md`](docs/evidence/README.md) |
+
 ## Cấu trúc repository
 
 ```
 ecommerce-data-platform/
+├── labs/session_01.md              # Đề lab buổi 1
+├── HUONG_DAN_GIAO_LAB.md           # Hướng dẫn giao/nộp lab
 ├── docs/
 │   ├── business_requirements.md    # Requirement, entity, business rule
 │   ├── data_contract.md            # Quy ước ID / TIME / MONEY / STATUS / AUDIT
-│   ├── reflection_01.md            # 1.4 Reflection
-│   └── evidence/                   # Minh chứng nộp bài (xem evidence/README.md)
+│   ├── reflection_01.md            # Reflection bài tập 01
+│   └── evidence/                   # Minh chứng (lab01/ + bài tập 01-*)
 ├── database/
-│   └── ecommerce_oltp.dbml         # ERD dạng DBML (dbdiagram.io)
+│   ├── ecommerce_oltp.dbml         # ERD Lab 1 (6 bảng, dbdiagram.io)
+│   └── homework/                   # ERD bài tập (7 bảng)
 ├── sql/
-│   ├── README.md                   # Hướng dẫn chạy scripts theo thứ tự
+│   ├── README.md                   # Hướng dẫn chạy scripts
 │   └── student/
-│       ├── 01_create_oltp.sql      # DDL 7 bảng + Session 01 Bonus
-│       ├── verify_schema.sql       # Kiểm tra PK / FK / CHECK
-│       └── test_constraints.sql    # Test dữ liệu vi phạm bị chặn
+│       ├── 01_create_oltp.sql      # Lab 1: DDL 6 bảng + constraint + index
+│       ├── 01_test_constraints.sql # Lab 1: 14 bản ghi sai phải bị từ chối
+│       └── homework/               # Bài tập MD01-B1 (7 bảng)
 ├── data/{seed,raw,staging,reject}/
 ├── src/  metadata/  reports/  logs/  tests/
-├── docker-compose.yml              # PostgreSQL 16, container ecommerce-postgres
+├── docker-compose.yml              # postgres:16 (ecommerce-postgres) + mock-api (các buổi sau)
 ├── requirements.txt
-├── .env.example
-└── .gitignore
+└── .env.example
 ```
 
-## Chạy nhanh
+## Chạy nhanh (Lab 1)
 
 ```bash
 cp .env.example .env
-docker compose up -d postgres
+docker compose up -d postgres                       # buổi 1 chỉ cần postgres
 docker compose ps                                   # ecommerce-postgres: Up (healthy)
 docker compose exec postgres psql -U de_user -d ecommerce -v ON_ERROR_STOP=1 -f /sql/student/01_create_oltp.sql
-docker compose exec postgres psql -U de_user -d ecommerce -f /sql/student/verify_schema.sql
+docker compose exec postgres psql -U de_user -d ecommerce -f /sql/student/01_test_constraints.sql
 ```
 
-Chi tiết: [sql/README.md](sql/README.md).
+> Windows Git Bash: thêm `MSYS_NO_PATHCONV=1` trước lệnh. Chi tiết: [sql/README.md](sql/README.md).
 
 **DBeaver:** Host `localhost` · Port `5432` · Database `ecommerce` · User `de_user` / Password `de_password`.
 
-## Thiết kế database (7 bảng, schema `core`)
+## Thiết kế Lab 1 (6 bảng, schema `core`)
 
-| Bảng | PK | FK | Ghi chú |
+| Bảng | PK | FK | Ràng buộc chính |
 |---|---|---|---|
-| `order_status` | `order_status_id` | – | Danh mục trạng thái đơn (6 giá trị) |
-| `categories` | `category_id` | `parent_category_id → categories` | Danh mục cha – con |
-| `customers` | `customer_id` | – | `email` UNIQUE |
-| `products` | `product_id` | `category_id → categories` | Giá `NUMERIC(14,2)` |
-| `orders` | `order_id` | `customer_id → customers`, `order_status_id → order_status` | `order_date` không ở tương lai |
-| `order_items` | `order_item_id` | `order_id → orders`, `product_id → products` | Tách N–M orders/products |
-| `payments` | `payment_id` | `order_id → orders` | `amount ≥ 0` |
+| `categories` | `category_id` (`CAT001`) | – | `category_name` UNIQUE |
+| `customers` | `customer_id` (`CUS000001`) | – | `email` UNIQUE + đúng định dạng, `status` active/inactive |
+| `products` | `product_id` (`PRD000001`) | `category_id → categories` | `unit_price`, `cost_price ≥ 0` |
+| `orders` | `order_id` (`ORD000001`) | `customer_id → customers` | `status` 5 giá trị, `channel` web/mobile_app/social |
+| `order_items` | `order_item_id` (`ITM00000001`) | `order_id → orders`, `product_id → products` | `quantity > 0`, `0 ≤ discount ≤ quantity × unit_price` |
+| `payments` | `payment_id` (`PAY000001`) | `order_id → orders` | `amount ≥ 0`, method/status theo danh mục, `payment_date ≥ order_date` (trigger) |
 
-Kiểu dữ liệu: ID `INTEGER` tự tăng (identity) + mã nghiệp vụ `VARCHAR(12)` UNIQUE (`CUS000001`…),
-tiền `NUMERIC(14,2)`, thời gian `TIMESTAMPTZ`, số lượng `INTEGER`.
+Theo data contract: ID `VARCHAR` mã nghiệp vụ, tiền `NUMERIC(14,2)`, thời gian `TIMESTAMPTZ`,
+mọi bảng có `source_system, ingested_at, created_at, updated_at`.
 
-ERD: [docs/evidence/01-erd.png](docs/evidence/01-erd.png)
-
-## Nộp bài Session 01
-
-| Task | Vị trí |
-|---|---|
-| 1.1 Setup | `docs/evidence/01-docker-ps.png`, `01-dbeaver.png`, `01-verify-db.txt` |
-| 1.2 Schema | `docs/evidence/01-erd.png`, `sql/student/01_create_oltp.sql`, `docs/evidence/01-ddl-log.txt` |
-| 1.3 Git | `.gitignore`, commit `session-01: initial schema design`, `docs/evidence/01-git-log.png` |
-| 1.4 Reflection | `docs/reflection_01.md` |
-| Bonus | Cuối `sql/student/01_create_oltp.sql` (`-- Session 01 Bonus`), `docs/evidence/01-bonus-constraint-test.txt`, `sql/README.md` |
+ERD: [docs/evidence/lab01/lab01-erd.png](docs/evidence/lab01/lab01-erd.png)

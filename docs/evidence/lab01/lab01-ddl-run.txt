@@ -1,0 +1,84 @@
+-- DB trống trước khi chạy (số bảng trong schema core):
+0
+
+$ psql -U de_user -d ecommerce -v ON_ERROR_STOP=1 -f sql/student/01_create_oltp.sql
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ table_count |                             tables                             
+-------------+----------------------------------------------------------------
+           6 | categories, customers, order_items, orders, payments, products
+(1 row)
+
+    table_name    |    pk_name     |         definition          
+------------------+----------------+-----------------------------
+ core.categories  | pk_categories  | PRIMARY KEY (category_id)
+ core.customers   | pk_customers   | PRIMARY KEY (customer_id)
+ core.products    | pk_products    | PRIMARY KEY (product_id)
+ core.orders      | pk_orders      | PRIMARY KEY (order_id)
+ core.order_items | pk_order_items | PRIMARY KEY (order_item_id)
+ core.payments    | pk_payments    | PRIMARY KEY (payment_id)
+(6 rows)
+
+   child_table    |  parent_table   |        fk_name         |                            definition                             
+------------------+-----------------+------------------------+-------------------------------------------------------------------
+ core.products    | core.categories | fk_products_category   | FOREIGN KEY (category_id) REFERENCES core.categories(category_id)
+ core.orders      | core.customers  | fk_orders_customer     | FOREIGN KEY (customer_id) REFERENCES core.customers(customer_id)
+ core.order_items | core.products   | fk_order_items_product | FOREIGN KEY (product_id) REFERENCES core.products(product_id)
+ core.order_items | core.orders     | fk_order_items_order   | FOREIGN KEY (order_id) REFERENCES core.orders(order_id)
+ core.payments    | core.orders     | fk_payments_order      | FOREIGN KEY (order_id) REFERENCES core.orders(order_id)
+(5 rows)
+
+    table_name    | unique_constraints | check_constraints 
+------------------+--------------------+-------------------
+ core.categories  |                  1 |                 2
+ core.customers   |                  1 |                 4
+ core.products    |                  0 |                 5
+ core.orders      |                  0 |                 4
+ core.order_items |                  0 |                 5
+ core.payments    |                  0 |                 5
+(6 rows)
+
+  tablename  |         indexname          
+-------------+----------------------------
+ categories  | pk_categories
+ categories  | uq_categories_name
+ customers   | idx_customers_updated_at
+ customers   | pk_customers
+ customers   | uq_customers_email
+ order_items | idx_order_items_order_id
+ order_items | idx_order_items_product_id
+ order_items | idx_order_items_updated_at
+ order_items | pk_order_items
+ orders      | idx_orders_customer_id
+ orders      | idx_orders_order_date
+ orders      | idx_orders_updated_at
+ orders      | pk_orders
+ payments    | idx_payments_order_id
+ payments    | idx_payments_payment_date
+ payments    | idx_payments_updated_at
+ payments    | pk_payments
+ products    | idx_products_category_id
+ products    | idx_products_updated_at
+ products    | pk_products
+(20 rows)
+
+-> exit code: 0

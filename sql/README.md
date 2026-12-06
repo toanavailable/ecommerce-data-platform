@@ -4,13 +4,14 @@
 
 | File | Vai trò |
 |---|---|
-| `student/01_create_oltp.sql` | DDL tạo 7 bảng OLTP trong schema `core` (+ phần **Session 01 Bonus**: CHECK, DEFAULT) |
-| `student/verify_schema.sql` | Kiểm tra sau khi tạo: version, database, 7 bảng, PK, FK, CHECK |
-| `student/test_constraints.sql` | Thử insert dữ liệu sai → phải bị chặn (chạy trong transaction, tự ROLLBACK) |
+| `student/01_create_oltp.sql` | **Lab 1**: tạo schema `core` + 6 bảng theo data contract (PK, FK, UNIQUE, CHECK, trigger, index). Cuối file có các câu SELECT kiểm tra |
+| `student/01_test_constraints.sql` | **Lab 1**: 14 bản ghi sai → phải bị từ chối (chạy trong transaction, tự ROLLBACK) |
+| `student/homework/01_create_oltp_7tables.sql` | Bài tập MD01-B1: thiết kế 7 bảng (ID INT + `order_status`) |
+| `student/homework/verify_schema.sql`, `test_constraints.sql` | Kiểm tra cho bản 7 bảng (chạy trên DB riêng, không chạy chung với Lab 1) |
 
-## Thứ tự chạy
+## Thứ tự chạy (Lab 1)
 
-### Bước 1 – Tạo database (PostgreSQL 16 trong Docker)
+### Bước 1 – Khởi động PostgreSQL 16
 
 Database `ecommerce` được tạo tự động khi container khởi động lần đầu
 (biến `POSTGRES_DB` trong `docker-compose.yml`).
@@ -35,28 +36,22 @@ docker compose exec postgres psql -U de_user -d ecommerce -v ON_ERROR_STOP=1 \
 Cách B – DBeaver: kết nối `localhost:5432 / ecommerce / de_user / de_password`
 → mở file `01_create_oltp.sql` → **Execute SQL Script** (`Alt + X`).
 
-Kết quả đúng: 7 dòng `CREATE TABLE`, không có `ERROR`. Script idempotent
-(`CREATE TABLE IF NOT EXISTS`, `ON CONFLICT`, `DROP CONSTRAINT IF EXISTS`) nên chạy lại không lỗi.
+Kết quả đúng: 6 dòng `CREATE TABLE`, không có `ERROR`, cuối script `table_count = 6` và 5 FK.
+Script idempotent (`IF NOT EXISTS`, `CREATE OR REPLACE`) nên chạy lại không lỗi.
 
-### Bước 3 – Verify
+### Bước 3 – Kiểm chứng constraint
 
 ```bash
-docker compose exec postgres psql -U de_user -d ecommerce -f /sql/student/verify_schema.sql
-docker compose exec postgres psql -U de_user -d ecommerce -f /sql/student/test_constraints.sql
+docker compose exec postgres psql -U de_user -d ecommerce -f /sql/student/01_test_constraints.sql
 ```
 
-Kỳ vọng:
-- `current_database()` = `ecommerce`, version `PostgreSQL 16.x`
-- 7 bảng: `categories, customers, order_items, order_status, orders, payments, products`
-- 7 FK, mỗi bảng có PK
-- `test_constraints.sql`: 9 câu vi phạm đều báo `violates ... constraint`, dữ liệu hợp lệ insert được
+Kỳ vọng: dữ liệu hợp lệ insert được; 14 TEST đều báo `ERROR` (`violates check / foreign key /
+unique / not-null constraint`, hoặc lỗi từ trigger `payment_date`); sau ROLLBACK mọi bảng 0 dòng.
 
 Nhanh trong DBeaver / psql:
 
 ```sql
-SELECT version();
-SELECT current_database();
-SELECT table_name FROM information_schema.tables WHERE table_schema = 'core';
+SELECT table_name FROM information_schema.tables WHERE table_schema = 'core' ORDER BY 1;
 ```
 
 ### Làm lại từ đầu (xóa sạch dữ liệu)
@@ -69,19 +64,15 @@ docker compose up -d postgres
 ## Quan hệ giữa các bảng
 
 ```
-customers    1 ──< N  orders        orders.customer_id      -> customers.customer_id
-order_status 1 ──< N  orders        orders.order_status_id  -> order_status.order_status_id
-orders       1 ──< N  order_items   order_items.order_id    -> orders.order_id
-products     1 ──< N  order_items   order_items.product_id  -> products.product_id
-orders       1 ──< N  payments      payments.order_id       -> orders.order_id
-categories   1 ──< N  products      products.category_id    -> categories.category_id
-categories   1 ──< N  categories    categories.parent_category_id -> categories.category_id
+categories 1 ──< N products     products.category_id   -> categories.category_id
+customers  1 ──< N orders       orders.customer_id     -> customers.customer_id
+orders     1 ──< N order_items  order_items.order_id   -> orders.order_id
+products   1 ──< N order_items  order_items.product_id -> products.product_id
+orders     1 ──< N payments     payments.order_id      -> orders.order_id
 ```
 
-- **Bảng cha** (`customers`, `order_status`, `categories`, `products`, `orders`) phải có dữ liệu trước,
-  **bảng con** mới insert được → script tạo bảng theo đúng thứ tự cha → con.
-- `order_items` là bảng trung gian tách quan hệ N–M giữa `orders` và `products`.
-- Chi tiết ý nghĩa từng FK: comment trong `student/01_create_oltp.sql`.
+- Bảng cha (`categories`, `customers`, `products`, `orders`) phải có dữ liệu trước, bảng con mới insert được.
+- `order_items` tách quan hệ N–M giữa `orders` và `products`.
 
 ## Lỗi thường gặp
 
@@ -89,5 +80,5 @@ categories   1 ──< N  categories    categories.parent_category_id -> categor
 |---|---|
 | `relation "core.customers" does not exist` | Chưa chạy bước 2 |
 | `violates foreign key constraint` | Insert bảng con trước bảng cha, hoặc ID cha không tồn tại |
-| Port 5432 bị chiếm | `lsof -i :5432` (Windows: `netstat -ano \| findstr 5432`), đổi `POSTGRES_PORT` trong `.env` |
-| `could not translate host name` / không kết nối được | `docker compose ps` kiểm tra container đang chạy, `docker compose restart postgres` |
+| Port 5432 bị chiếm | Windows: `netstat -ano \| findstr 5432`, đổi `POSTGRES_PORT` trong `.env` |
+| `could not translate host name` / không kết nối được | `docker compose ps` kiểm tra container, `docker compose restart postgres` |
