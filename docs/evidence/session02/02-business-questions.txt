@@ -1,0 +1,217 @@
+Null display is "(null)".
+
+=== Q1. Doanh thu, số đơn và AOV theo tháng?
+   month    | orders |    revenue    |     aov     
+------------+--------+---------------+-------------
+ 2026-01-01 |    510 | 4420706000.00 |  8668050.98
+ 2026-02-01 |    499 | 4392232000.00 |  8802068.14
+ 2026-03-01 |    670 | 5706187000.00 |  8516697.01
+ 2026-04-01 |    747 | 7855542000.00 | 10516120.48
+ 2026-05-01 |    615 | 5719344000.00 |  9299746.34
+ 2026-06-01 |    559 | 4509546000.00 |  8067166.37
+(6 rows)
+
+--- Q1 validate: tổng các tháng = tổng toàn kỳ
+ sum_of_months  | total_revenue  
+----------------+----------------
+ 32603557000.00 | 32603557000.00
+(1 row)
+
+
+=== Q2. Từ 01/05/2026, có bao nhiêu đơn giá trị cao (>= 20 triệu) và chiếm bao nhiêu % doanh thu?
+   month    | completed_orders | high_value_orders | high_value_revenue | high_value_revenue_pct 
+------------+------------------+-------------------+--------------------+------------------------
+ 2026-05-01 |              615 |                68 |      3136222000.00 |                  54.84
+ 2026-06-01 |              559 |                56 |      2277236000.00 |                  50.50
+(2 rows)
+
+--- Q2 validate: đếm trực tiếp bằng WHERE phải bằng tổng high_value_orders
+ high_value_orders_direct 
+--------------------------
+                      124
+(1 row)
+
+
+=== Q3. Phân khúc khách hàng nào mang lại doanh thu và AOV cao nhất? (chỉ giữ phân khúc có >= 100 đơn)
+ segment | customers | buyers | completed_orders |    revenue     |    aov     
+---------+-----------+--------+------------------+----------------+------------
+ regular |       597 |    543 |             2114 | 19630047000.00 | 9285736.52
+ vip     |       136 |    121 |              986 |  8462960000.00 | 8583123.73
+ new     |       249 |    203 |              441 |  3795750000.00 | 8607142.86
+(3 rows)
+
+--- Q3 validate: NULL segment + tổng customers
+ total_customers | segment_not_null | segment_null 
+-----------------+------------------+--------------
+            1000 |              982 |           18
+(1 row)
+
+
+=== Q4. Doanh thu theo category? [JOIN 4 bảng]
+      category_name      | orders | units |    revenue     | revenue_pct | gross_profit  
+-------------------------+--------+-------+----------------+-------------+---------------
+ Computers & Accessories |    907 |  1456 | 12499513000.00 |       38.34 | 3290172000.00
+ Electronics             |    836 |  1296 | 11080385000.00 |       33.99 | 3254795000.00
+ Sports & Outdoors       |    852 |  1321 |  3857846000.00 |       11.83 | 1533679000.00
+ Home & Kitchen          |    863 |  1379 |  1891962000.00 |        5.80 |  627641000.00
+ Toys & Kids             |   1234 |  2085 |  1135403000.00 |        3.48 |  318851000.00
+ Fashion                 |    710 |  1109 |   702970000.00 |        2.16 |  195259000.00
+ Beauty                  |    762 |  1172 |   586318000.00 |        1.80 |  186705000.00
+ Health                  |    442 |   653 |   374678000.00 |        1.15 |  108954000.00
+ Books                   |    725 |  1123 |   252189000.00 |        0.77 |   80895000.00
+ Grocery                 |    934 |  1508 |   222293000.00 |        0.68 |   64763000.00
+(10 rows)
+
+--- Q4 validate: tổng revenue các category = SUM(order_total) completed
+ revenue_by_category_total | revenue_orders 
+---------------------------+----------------
+            32603557000.00 | 32603557000.00
+(1 row)
+
+
+=== Q5. Top 10 sản phẩm theo doanh thu net? [JOIN 4 bảng]
+ rnk | product_id |    product_name    |      category_name      | units | orders |  net_revenue  
+-----+------------+--------------------+-------------------------+-------+--------+---------------
+   1 | PRD000141  | Orbit Earbuds 35   | Electronics             |   495 |    337 | 3761187000.00
+   2 | PRD000070  | Pro Keyboard 17    | Computers & Accessories |    73 |     56 | 3179944000.00
+   3 | PRD000385  | Sprint Dumbbell 42 | Sports & Outdoors       |   581 |    415 | 2779631000.00
+   4 | PRD000330  | Ultra Monitor 49   | Computers & Accessories |    91 |     56 | 2531639000.00
+   5 | PRD000021  | Nova Camera 90     | Electronics             |    41 |     28 | 1275541000.00
+   6 | PRD000120  | Gaming Mouse 49    | Computers & Accessories |    58 |     42 |  946150000.00
+   7 | PRD000201  | Zen Smartwatch 55  | Electronics             |    45 |     32 |  905147000.00
+   8 | PRD000181  | Pulse Earbuds 88   | Electronics             |   119 |     93 |  867315000.00
+   9 | PRD000420  | X Laptop 33        | Computers & Accessories |    43 |     25 |  723745000.00
+  10 | PRD000100  | Ultra Webcam 70    | Computers & Accessories |    17 |     14 |  656156000.00
+(10 rows)
+
+--- Q5 validate: sản phẩm chưa từng bán (LEFT JOIN, không bị lọt vào top)
+  status  | products_never_sold 
+----------+---------------------
+ active   |                  26
+ inactive |                   2
+(2 rows)
+
+
+=== Q6. Có bao nhiêu khách hàng chưa từng mua hàng, phân bố theo thành phố nào? [LEFT JOIN]
+    city     | customers_no_order | of_which_inactive 
+-------------+--------------------+-------------------
+ Ha Noi      |                 28 |                 1
+ Ho Chi Minh |                 25 |                 1
+ Da Nang     |                  9 |                 0
+ Can Tho     |                  4 |                 0
+ Hai Phong   |                  3 |                 0
+ Hue         |                  3 |                 0
+ Bien Hoa    |                  2 |                 1
+ Quy Nhon    |                  2 |                 0
+ unknown     |                  2 |                 0
+ Nha Trang   |                  1 |                 0
+ Vung Tau    |                  1 |                 0
+(11 rows)
+
+--- Q6 validate: COUNT(*) vs COUNT(o.order_id) sau LEFT JOIN; buyers + non-buyers = 1000
+ rows_after_left_join | matched_orders | buyers | non_buyers | total_customers 
+----------------------+----------------+--------+------------+-----------------
+                 5080 |           5000 |    920 |         80 |            1000
+(1 row)
+
+
+=== Q7. Top 10 khách hàng theo doanh thu? [JOIN customers–orders]
+ rnk | customer_id |    full_name     | segment |    city     | orders |   revenue    |     aov     
+-----+-------------+------------------+---------+-------------+--------+--------------+-------------
+   1 | CUS000163   | Ngo Ngoc Hieu    | regular | Can Tho     |      4 | 323060000.00 | 80765000.00
+   2 | CUS000805   | Pham Ngoc Vy     | vip     | Ha Noi      |     13 | 271559000.00 | 20889153.85
+   3 | CUS000901   | Duong Quoc Quynh | regular | Hue         |      5 | 233770000.00 | 46754000.00
+   4 | CUS000608   | Duong Ngoc Tam   | regular | Da Nang     |      8 | 205050000.00 | 25631250.00
+   5 | CUS000979   | Ly Hoang Mai     | regular | Bien Hoa    |      6 | 202351000.00 | 33725166.67
+   6 | CUS000949   | Tran Gia Quan    | vip     | Hai Phong   |     13 | 201589000.00 | 15506846.15
+   7 | CUS000035   | Hoang Bao Tam    | vip     | Quy Nhon    |      9 | 175123000.00 | 19458111.11
+   8 | CUS000896   | Tran Ngoc Tam    | regular | Can Tho     |      4 | 171285000.00 | 42821250.00
+   9 | CUS000075   | Pham Kim Binh    | vip     | Ho Chi Minh |     11 | 169798000.00 | 15436181.82
+  10 | CUS000503   | Dang Ngoc Vy     | vip     | Nha Trang   |     12 | 165720000.00 | 13810000.00
+(10 rows)
+
+--- Q7 validate: kiểm tra tay khách hạng 1 - từng đơn completed
+ order_id  | order_day  | order_total  
+-----------+------------+--------------
+ ORD000333 | 2026-01-18 |  28199000.00
+ ORD000543 | 2026-01-30 |    691000.00
+ ORD000827 | 2026-02-14 | 227674000.00
+ ORD001602 | 2026-03-21 |  66496000.00
+(4 rows)
+
+
+=== Q8. Tỷ lệ thanh toán thành công theo phương thức? Đơn nào chưa có payment? [LEFT JOIN]
+ payment_method | payments | success | failed | pending | refunded | success_rate_pct 
+----------------+----------+---------+--------+---------+----------+------------------
+ card           |     1335 |    1277 |     40 |       0 |       18 |            95.66
+ e_wallet       |     1339 |    1274 |     46 |       0 |       19 |            95.15
+ bank_transfer  |      934 |     883 |     25 |      13 |       13 |            94.54
+ cash           |      909 |     764 |     39 |      89 |       17 |            84.05
+ ALL            |     4517 |    4198 |    150 |     102 |       67 |            92.94
+(5 rows)
+
+--- Q8b: order chưa có payment theo trạng thái order
+  status   | orders | with_payment | missing_payment 
+-----------+--------+--------------+-----------------
+ pending   |    300 |            0 |             300
+ cancelled |    400 |          217 |             183
+ confirmed |    300 |          300 |               0
+ completed |   3600 |         3600 |               0
+ shipped   |    400 |          400 |               0
+(5 rows)
+
+--- Q8 validate: payments + order thiếu payment = 5000 order (1 payment / order)
+ payments | orders_without_payment | orders 
+----------+------------------------+--------
+     4517 |                    483 |   5000
+(1 row)
+
+
+=== Q9. Kênh bán hàng nào hiệu quả nhất (doanh thu, AOV, tỷ lệ hủy)?
+  channel   | all_orders | completed_orders |    revenue     |    aov     | cancel_rate_pct | revenue_share_pct 
+------------+------------+------------------+----------------+------------+-----------------+-------------------
+ web        |       2239 |             1570 | 14051635000.00 | 8950085.99 |            9.11 |             43.10
+ mobile_app |       1992 |             1468 | 13716061000.00 | 9343365.80 |            7.48 |             42.07
+ social     |        769 |              562 |  4835861000.00 | 8604734.88 |            6.11 |             14.83
+(3 rows)
+
+--- Q9 validate: tổng các kênh = tổng toàn bộ
+ all_orders |    revenue     
+------------+----------------
+       5000 | 32603557000.00
+(1 row)
+
+
+=== Q10. Đối soát: Revenue / AOV có khớp giữa orders, order_items và payments không?
+          source           | completed_orders |    revenue     |    aov     
+---------------------------+------------------+----------------+------------
+ orders.order_total        |             3600 | 32603557000.00 | 9056543.61
+ items⋈products⋈categories |             3600 | 32603557000.00 | 9056543.61
+ payments (success)        |             3600 | 32603557000.00 | 9056543.61
+(3 rows)
+
+--- Q10b: lỗi nhân bản dòng khi JOIN 1:N (SUM order_total SAU khi join order_items)
+ orders_before_join | rows_after_join_items | wrong_revenue_after_join | correct_revenue | inflation_factor 
+--------------------+-----------------------+--------------------------+-----------------+------------------
+               3600 |                  9146 |           99997780000.00 |  32603557000.00 |             3.07
+(1 row)
+
+--- Q10c: kiểm tra chất lượng (kỳ vọng tất cả = 0)
+ duplicate_order_pk | order_total_mismatch | completed_not_paid | completed_no_payment 
+--------------------+----------------------+--------------------+----------------------
+                  0 |                    0 |                  0 |                    0
+(1 row)
+
+--- Q10d: sample 5 order bằng tay (order_total vs từng item)
+ order_id  | order_total | order_item_id | quantity | unit_price | discount_amount |  item_net  | order_items_sum 
+-----------+-------------+---------------+----------+------------+-----------------+------------+-----------------
+ ORD000001 |  1084000.00 | ITM00000001   |        1 |  150000.00 |            0.00 |  150000.00 |      1084000.00
+ ORD000001 |  1084000.00 | ITM00000002   |        2 |  467000.00 |            0.00 |  934000.00 |      1084000.00
+ ORD001000 |  3750000.00 | ITM00002580   |        1 | 3750000.00 |            0.00 | 3750000.00 |      3750000.00
+ ORD002500 |  1110000.00 | ITM00006352   |        1 | 1110000.00 |            0.00 | 1110000.00 |      1110000.00
+ ORD004000 |  1228000.00 | ITM00010263   |        1 |  815000.00 |        72000.00 |  743000.00 |      1228000.00
+ ORD004000 |  1228000.00 | ITM00010264   |        1 |  485000.00 |            0.00 |  485000.00 |      1228000.00
+ ORD005000 |   118000.00 | ITM00012717   |        1 |  118000.00 |            0.00 |  118000.00 |       118000.00
+(7 rows)
+
+exit=0

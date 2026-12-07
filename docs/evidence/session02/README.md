@@ -30,3 +30,17 @@ Chạy trên database **trống** (`docker compose down -v`), theo thứ tự:
 | Active customers (có order completed) | 885 |
 | Payment success rate | 92.94 % |
 | Revenue tính từ `order_items` | 32,603,557,000.00 VND (khớp) |
+
+## Lab 2 – 10 business questions
+
+- SQL: [`sql/student/02_business_questions.sql`](../../../sql/student/02_business_questions.sql)
+- Output: [`02-business-questions.txt`](02-business-questions.txt) (exit 0, không có `ERROR`)
+- Báo cáo kết quả + nhận xét: [`reports/session02_business_questions.md`](../../../reports/session02_business_questions.md)
+
+| Checkpoint cuối Buổi 2 | Trạng thái |
+|---|---|
+| Nạp seed thành công: 1k customers, 5k orders, >10k items | ✅ (bảng trên) |
+| Hoàn thành 10 business questions | ✅ Q1–Q10 |
+| Ít nhất 3 truy vấn JOIN nhiều bảng | ✅ Q4, Q5, Q10 (JOIN 4 bảng orders–order_items–products–categories) + Q3, Q6, Q7, Q8 (2 bảng) |
+| Có truy vấn đối soát cho revenue/AOV | ✅ Q10: orders = order_items = payments = 32,603,557,000; AOV 9,056,543.61 |
+| Commit `session-02: business sql analytics` | ✅ |

@@ -12,6 +12,7 @@ SOURCES (CSV/JSON/API) -> RAW -> STAGING -> CORE (PostgreSQL OLTP) -> MART -> AN
 |---|---|---|---|
 | Session 01 – Lab | OLTP 6 bảng theo data contract ([`labs/session_01.md`](labs/session_01.md)) | ✅ | [`docs/evidence/lab01/`](docs/evidence/lab01/README.md) |
 | Session 02 – Dataset seed | 1k customers · 500 products · 5k orders · 12,717 items · 4,517 payments | ✅ | [`docs/evidence/session02/`](docs/evidence/session02/README.md) |
+| Session 02 – Lab 2 | 10 business questions (SELECT / GROUP BY / JOIN / đối soát) | ✅ | [`reports/session02_business_questions.md`](reports/session02_business_questions.md) |
 | Session 01 – Bài tập MD01-B1 | Thiết kế 7 bảng, setup, reflection | ✅ (tag `session-01-homework`) | [`docs/evidence/README.md`](docs/evidence/README.md) |
 
 ## Cấu trúc repository
@@ -36,12 +37,14 @@ ecommerce-data-platform/
 │       ├── 02_schema_update.sql    # Session 02: timezone + orders.order_total
 │       ├── 02_load_seed.sql        # Session 02: nạp data/seed/*.csv
 │       ├── 02_validate_seed.sql    # Session 02: kiểm tra + đối soát seed
+│       ├── 02_business_questions.sql # Session 02: Lab 2 - 10 business questions
 │       └── homework/               # Bài tập MD01-B1 (7 bảng)
 ├── data/
 │   ├── seed/                       # Dataset seed (CSV) - xem data/seed/README.md
 │   └── raw/  staging/  reject/
 ├── src/generate_seed.py            # Sinh dataset seed (deterministic)
-├── metadata/  reports/  logs/  tests/
+├── reports/session02_business_questions.md  # Kết quả Lab 2
+├── metadata/  logs/  tests/
 ├── docker-compose.yml              # postgres:16 (ecommerce-postgres) + mock-api (các buổi sau)
 ├── requirements.txt
 └── .env.example
