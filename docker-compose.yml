@@ -11,6 +11,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./sql:/sql:ro   # thêm: chạy script bằng psql -f /sql/...
+      - ./data/seed:/data/seed:ro   # thêm (session 02): \copy seed CSV
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-de_user} -d ${POSTGRES_DB:-ecommerce}"]
       interval: 5s

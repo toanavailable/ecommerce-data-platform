@@ -55,6 +55,7 @@ Table core.orders {
   order_date timestamptz [not null]
   status varchar(20) [not null, default: 'pending', note: 'pending | confirmed | shipped | completed | cancelled']
   channel varchar(20) [not null, note: 'web | mobile_app | social']
+  order_total numeric(14,2) [not null, default: 0, note: 'Session 02: SUM(item net), >= 0']
   source_system varchar(50) [not null, default: 'manual']
   ingested_at timestamptz [not null, default: `now()`]
   created_at timestamptz [not null, default: `now()`]

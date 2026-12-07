@@ -1,0 +1,79 @@
+Null display is "(null)".
+== 1. Số dòng so với slide "Dataset seed"
+ table_name  | expected | actual | result 
+-------------+----------+--------+--------
+ categories  |       10 |     10 | PASS
+ customers   |     1000 |   1000 | PASS
+ products    |      500 |    500 | PASS
+ orders      |     5000 |   5000 | PASS
+ order_items |    12717 |  12717 | PASS
+ payments    |     4517 |   4517 | PASS
+(6 rows)
+
+== 2. Toàn vẹn & đối soát (kỳ vọng violations = 0)
+                check_name                 | violations | result 
+-------------------------------------------+------------+--------
+ 2.9 COUNT order trước/sau JOIN items lệch |          0 | PASS
+ 2.6 order_date < customer.created_at      |          0 | PASS
+ 2.3 order có > 1 payment                  |          0 | PASS
+ 2.8 order pending lại có payment          |          0 | PASS
+ 2.5 payment_date < order_date             |          0 | PASS
+ 2.4 payment.amount <> order_total         |          0 | PASS
+ 2.2 order không có item                   |          0 | PASS
+ 2.7 product trùng trong 1 order           |          0 | PASS
+ 2.1 order_total = SUM(item net)           |          0 | PASS
+(9 rows)
+
+== 3. Phân bố dữ liệu
+  status   | orders | pct  
+-----------+--------+------
+ completed |   3600 | 72.0
+ shipped   |    400 |  8.0
+ cancelled |    400 |  8.0
+ confirmed |    300 |  6.0
+ pending   |    300 |  6.0
+(5 rows)
+
+ payment_status | payments 
+----------------+----------
+ success        |     4198
+ failed         |      150
+ pending        |      102
+ refunded       |       67
+(4 rows)
+
+  channel   | orders 
+------------+--------
+ web        |   2239
+ mobile_app |   1992
+ social     |    769
+(3 rows)
+
+ first_order | last_order | avg_items_per_order | max_items_per_order 
+-------------+------------+---------------------+---------------------
+ 2026-01-01  | 2026-06-30 |                2.54 |                   8
+(1 row)
+
+== 4. Tình huống cho bài SQL (NULL / LEFT JOIN)
+ customers_no_order | products_never_sold | orders_no_payment | customers_phone_null | customers_city_null | customers_segment_null 
+--------------------+---------------------+-------------------+----------------------+---------------------+------------------------
+                 80 |                  28 |               483 |                   46 |                  27 |                     18
+(1 row)
+
+== 5. KPI baseline (số đối soát cho Lab 2)
+ completed_orders | total_revenue  |    aov     | active_customers 
+------------------+----------------+------------+------------------
+             3600 | 32603557000.00 | 9056543.61 |              885
+(1 row)
+
+ payment_success_rate_pct 
+--------------------------
+                    92.94
+(1 row)
+
+ revenue_from_orders | revenue_from_items 
+---------------------+--------------------
+      32603557000.00 |     32603557000.00
+(1 row)
+
+exit=0

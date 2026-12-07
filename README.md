@@ -11,6 +11,7 @@ SOURCES (CSV/JSON/API) -> RAW -> STAGING -> CORE (PostgreSQL OLTP) -> MART -> AN
 | Buổi | Nội dung | Trạng thái | Minh chứng |
 |---|---|---|---|
 | Session 01 – Lab | OLTP 6 bảng theo data contract ([`labs/session_01.md`](labs/session_01.md)) | ✅ | [`docs/evidence/lab01/`](docs/evidence/lab01/README.md) |
+| Session 02 – Dataset seed | 1k customers · 500 products · 5k orders · 12,717 items · 4,517 payments | ✅ | [`docs/evidence/session02/`](docs/evidence/session02/README.md) |
 | Session 01 – Bài tập MD01-B1 | Thiết kế 7 bảng, setup, reflection | ✅ (tag `session-01-homework`) | [`docs/evidence/README.md`](docs/evidence/README.md) |
 
 ## Cấu trúc repository
@@ -32,9 +33,15 @@ ecommerce-data-platform/
 │   └── student/
 │       ├── 01_create_oltp.sql      # Lab 1: DDL 6 bảng + constraint + index
 │       ├── 01_test_constraints.sql # Lab 1: 14 bản ghi sai phải bị từ chối
+│       ├── 02_schema_update.sql    # Session 02: timezone + orders.order_total
+│       ├── 02_load_seed.sql        # Session 02: nạp data/seed/*.csv
+│       ├── 02_validate_seed.sql    # Session 02: kiểm tra + đối soát seed
 │       └── homework/               # Bài tập MD01-B1 (7 bảng)
-├── data/{seed,raw,staging,reject}/
-├── src/  metadata/  reports/  logs/  tests/
+├── data/
+│   ├── seed/                       # Dataset seed (CSV) - xem data/seed/README.md
+│   └── raw/  staging/  reject/
+├── src/generate_seed.py            # Sinh dataset seed (deterministic)
+├── metadata/  reports/  logs/  tests/
 ├── docker-compose.yml              # postgres:16 (ecommerce-postgres) + mock-api (các buổi sau)
 ├── requirements.txt
 └── .env.example
@@ -48,6 +55,14 @@ docker compose up -d postgres                       # buổi 1 chỉ cần postg
 docker compose ps                                   # ecommerce-postgres: Up (healthy)
 docker compose exec postgres psql -U de_user -d ecommerce -v ON_ERROR_STOP=1 -f /sql/student/01_create_oltp.sql
 docker compose exec postgres psql -U de_user -d ecommerce -f /sql/student/01_test_constraints.sql
+```
+
+Session 02 – nạp dataset seed:
+
+```bash
+docker compose exec postgres psql -U de_user -d ecommerce -f /sql/student/02_schema_update.sql
+docker compose exec postgres psql -U de_user -d ecommerce -f /sql/student/02_load_seed.sql
+docker compose exec postgres psql -U de_user -d ecommerce -f /sql/student/02_validate_seed.sql
 ```
 
 > Windows Git Bash: thêm `MSYS_NO_PATHCONV=1` trước lệnh. Chi tiết: [sql/README.md](sql/README.md).

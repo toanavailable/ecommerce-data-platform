@@ -1,0 +1,16 @@
+DO
+SET
+ALTER TABLE
+COMMENT
+DO
+     TimeZone     
+------------------
+ Asia/Ho_Chi_Minh
+(1 row)
+
+ column_name | data_type | numeric_precision | numeric_scale | is_nullable | column_default 
+-------------+-----------+-------------------+---------------+-------------+----------------
+ order_total | numeric   |                14 |             2 | NO          | 0
+(1 row)
+
+exit=0

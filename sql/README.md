@@ -6,6 +6,9 @@
 |---|---|
 | `student/01_create_oltp.sql` | **Lab 1**: tạo schema `core` + 6 bảng theo data contract (PK, FK, UNIQUE, CHECK, trigger, index). Cuối file có các câu SELECT kiểm tra |
 | `student/01_test_constraints.sql` | **Lab 1**: 14 bản ghi sai → phải bị từ chối (chạy trong transaction, tự ROLLBACK) |
+| `student/02_schema_update.sql` | **Session 02**: timezone DB `Asia/Ho_Chi_Minh` + thêm `orders.order_total` |
+| `student/02_load_seed.sql` | **Session 02**: nạp `data/seed/*.csv` (TRUNCATE + `\copy`, 1 transaction, rerun an toàn) |
+| `student/02_validate_seed.sql` | **Session 02**: kiểm tra số dòng, toàn vẹn, đối soát revenue, KPI baseline |
 | `student/homework/01_create_oltp_7tables.sql` | Bài tập MD01-B1: thiết kế 7 bảng (ID INT + `order_status`) |
 | `student/homework/verify_schema.sql`, `test_constraints.sql` | Kiểm tra cho bản 7 bảng (chạy trên DB riêng, không chạy chung với Lab 1) |
 
@@ -53,6 +56,28 @@ Nhanh trong DBeaver / psql:
 ```sql
 SELECT table_name FROM information_schema.tables WHERE table_schema = 'core' ORDER BY 1;
 ```
+
+## Session 02 – Nạp dataset seed
+
+Dữ liệu: [`data/seed/`](../data/seed/README.md) (10 categories · 1,000 customers · 500 products ·
+5,000 orders · 12,717 order_items · 4,517 payments). Thư mục này được mount vào container tại
+`/data/seed` (`docker-compose.yml`) — nếu container tạo từ trước khi có mount, chạy lại
+`docker compose up -d postgres` để tạo lại container (dữ liệu trong volume vẫn giữ).
+
+```bash
+# (tùy chọn) sinh lại CSV - kết quả luôn giống nhau
+python src/generate_seed.py
+
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/01_create_oltp.sql   # nếu DB trống
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_schema_update.sql
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_load_seed.sql
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_validate_seed.sql
+```
+
+Kỳ vọng: `COPY 10 / 1000 / 500 / 5000 / 12717 / 4517`; trong `02_validate_seed.sql` mọi dòng `PASS`.
+`02_load_seed.sql` chạy lại bao nhiêu lần cũng không tạo duplicate.
+
+> Đã chạy `01_test_constraints.sql`? Không sao — script đó ROLLBACK nên không để lại dữ liệu.
 
 ### Làm lại từ đầu (xóa sạch dữ liệu)
 

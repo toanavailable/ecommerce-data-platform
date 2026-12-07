@@ -1,0 +1,32 @@
+Timing is on.
+BEGIN
+Time: 0.253 ms
+TRUNCATE TABLE
+Time: 92.073 ms
+COPY 10
+Time: 3.883 ms
+COPY 1000
+Time: 33.994 ms
+COPY 500
+Time: 15.400 ms
+COPY 5000
+Time: 122.541 ms
+COPY 12717
+Time: 395.954 ms
+COPY 4517
+Time: 114.531 ms
+COMMIT
+Time: 35.699 ms
+Timing is off.
+ANALYZE
+ table_name  | row_count 
+-------------+-----------
+ categories  |        10
+ customers   |      1000
+ products    |       500
+ orders      |      5000
+ order_items |     12717
+ payments    |      4517
+(6 rows)
+
+exit=0
