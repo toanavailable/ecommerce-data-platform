@@ -11,6 +11,7 @@ Project ecommerce_oltp {
 Table core.categories {
   category_id varchar(10) [pk, note: 'CAT001']
   category_name varchar(100) [not null, unique]
+  parent_category_id varchar(10) [note: 'Session 02: danh mục cha, NULL = cấp gốc']
   source_system varchar(50) [not null, default: 'manual']
   ingested_at timestamptz [not null, default: `now()`]
   created_at timestamptz [not null, default: `now()`]
@@ -54,6 +55,7 @@ Table core.orders {
   customer_id varchar(12) [not null]
   order_date timestamptz [not null]
   status varchar(20) [not null, default: 'pending', note: 'pending | confirmed | shipped | completed | cancelled']
+  shipping_city varchar(100) [note: 'Session 02']
   channel varchar(20) [not null, note: 'web | mobile_app | social']
   order_total numeric(14,2) [not null, default: 0, note: 'Session 02: SUM(item net), >= 0']
   source_system varchar(50) [not null, default: 'manual']
@@ -107,6 +109,7 @@ Table core.payments {
 }
 
 // Quan hệ 1 : N (cha < con)
+Ref fk_categories_parent: core.categories.category_id < core.categories.parent_category_id
 Ref fk_products_category: core.categories.category_id < core.products.category_id
 Ref fk_orders_customer: core.customers.customer_id < core.orders.customer_id
 Ref fk_order_items_order: core.orders.order_id < core.order_items.order_id

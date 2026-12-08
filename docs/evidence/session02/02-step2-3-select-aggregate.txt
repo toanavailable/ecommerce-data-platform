@@ -1,0 +1,158 @@
+Null display is "(null)".
+SET
+== 2.1 SELECT + alias: chọn đúng grain đầu ra (1 dòng / order), 10 đơn mới nhất
+ order_id  | customer_id | order_day  |   revenue   
+-----------+-------------+------------+-------------
+ ORD000412 | CUS000573   | 2026-06-29 | 11847000.00
+ ORD001049 | CUS000336   | 2026-06-29 | 17109000.00
+ ORD004705 | CUS000262   | 2026-06-29 |  1790000.00
+ ORD000417 | CUS000196   | 2026-06-29 | 20886000.00
+ ORD002732 | CUS000408   | 2026-06-29 |  4012000.00
+ ORD002098 | CUS000813   | 2026-06-29 |  9139000.00
+ ORD001198 | CUS000084   | 2026-06-29 | 13575500.00
+ ORD004591 | CUS000711   | 2026-06-29 |  8243000.00
+ ORD001295 | CUS000826   | 2026-06-29 | 11920000.00
+ ORD002404 | CUS000289   | 2026-06-29 |  9796500.00
+(10 rows)
+
+== 2.2 WHERE: đơn completed từ 01/05/2026, giá trị >= 1,000,000 (lọc TRƯỚC khi aggregate)
+ order_id  | customer_id |       order_date       | order_total 
+-----------+-------------+------------------------+-------------
+ ORD002451 | CUS000213   | 2026-06-14 10:17:00+07 | 50639500.00
+ ORD001740 | CUS000920   | 2026-05-09 08:45:00+07 | 49650000.00
+ ORD004444 | CUS000062   | 2026-05-25 18:11:00+07 | 49494000.00
+ ORD003196 | CUS000148   | 2026-06-24 22:25:00+07 | 47912500.00
+ ORD000828 | CUS000545   | 2026-05-02 19:11:00+07 | 46647000.00
+ ORD002989 | CUS000958   | 2026-06-19 20:01:00+07 | 44557000.00
+ ORD000389 | CUS000087   | 2026-06-02 21:34:00+07 | 44243500.00
+ ORD003562 | CUS000646   | 2026-05-19 10:35:00+07 | 43030000.00
+ ORD002133 | CUS000271   | 2026-06-23 17:48:00+07 | 42346500.00
+ ORD002944 | CUS000094   | 2026-06-17 10:03:00+07 | 39258500.00
+(10 rows)
+
+-- 2.2 số dòng thỏa điều kiện (để đối chiếu)
+ matched_orders 
+----------------
+           1262
+(1 row)
+
+== 2.3 NULL: "= NULL" luôn ra 0 dòng, phải dùng IS NULL
+ wrong_eq_null | root_categories | child_categories 
+---------------+-----------------+------------------
+             0 |               5 |               15
+(1 row)
+
+-- 2.3 COALESCE: hiển thị danh mục gốc thay vì NULL
+ category_id | category_name | parent_category_id 
+-------------+---------------+--------------------
+ CAT006      | Phones        | CAT001
+ CAT007      | Computers     | CAT001
+ CAT008      | Accessories   | CAT001
+ CAT001      | Electronics   | (root)
+ CAT009      | Kitchen       | CAT002
+ CAT010      | Furniture     | CAT002
+ CAT011      | Home Decor    | CAT002
+ CAT002      | Home & Living | (root)
+ CAT012      | Skincare      | CAT003
+ CAT013      | Makeup        | CAT003
+ CAT014      | Personal Care | CAT003
+ CAT003      | Beauty        | (root)
+ CAT015      | Fitness       | CAT004
+ CAT016      | Outdoor       | CAT004
+ CAT017      | Sportswear    | CAT004
+ CAT004      | Sports        | (root)
+ CAT018      | Technology    | CAT005
+ CAT019      | Business      | CAT005
+ CAT020      | Lifestyle     | CAT005
+ CAT005      | Books         | (root)
+(20 rows)
+
+-- 2.3 COUNT(*) vs COUNT(column): COUNT(column) bỏ qua NULL
+ categories | with_parent 
+------------+-------------
+         20 |          15
+(1 row)
+
+-- 2.3 Cột có thể NULL trong customers / orders
+ customers_phone_null | customers_city_null | customers_segment_null | orders_shipping_city_null 
+----------------------+---------------------+------------------------+---------------------------
+                    0 |                   0 |                      0 |                         0
+(1 row)
+
+== 2.4 ORDER BY nhiều cột: sản phẩm đang bán, giá cao -> thấp, cùng giá xếp theo product_id
+ product_id |     product_name      | category_id | unit_price | status 
+------------+-----------------------+-------------+------------+--------
+ PRD000073  | Product 073 With      | CAT009      | 7990000.00 | active
+ PRD000268  | Product 268 Stuff     | CAT008      | 7970000.00 | active
+ PRD000412  | Product 412 Yeah      | CAT010      | 7960000.00 | active
+ PRD000297  | Product 297 Cell      | CAT012      | 7950000.00 | active
+ PRD000300  | Product 300 Term      | CAT017      | 7920000.00 | active
+ PRD000361  | Product 361 Think     | CAT008      | 7860000.00 | active
+ PRD000173  | Product 173 Trade     | CAT012      | 7850000.00 | active
+ PRD000241  | Product 241 Hear      | CAT020      | 7850000.00 | active
+ PRD000278  | Product 278 Report    | CAT013      | 7810000.00 | active
+ PRD000436  | Product 436 Challenge | CAT014      | 7800000.00 | active
+(10 rows)
+
+== 3.1 Aggregate toàn bảng orders: COUNT / SUM / AVG / MIN / MAX / COUNT DISTINCT / FILTER
+ orders | customers_with_order | gross_order_value | avg_order_value_all | min_order |  max_order  | completed_orders | completed_revenue 
+--------+----------------------+-------------------+---------------------+-----------+-------------+------------------+-------------------
+   5000 |                  994 |    61706432000.00 |         12341286.40 |  90000.00 | 51170000.00 |             3880 |    48077944000.00
+(1 row)
+
+== 3.2 GROUP BY status: grain đổi từ 1 dòng/order thành 1 dòng/status
+  status   | orders |  order_value   | avg_order_value | pct_orders 
+-----------+--------+----------------+-----------------+------------
+ completed |   3880 | 48077944000.00 |     12391222.68 |      77.60
+ shipped   |    461 |  5677255500.00 |     12315087.85 |       9.22
+ confirmed |    266 |  3129764500.00 |     11766031.95 |       5.32
+ cancelled |    246 |  2986191500.00 |     12138989.84 |       4.92
+ pending   |    147 |  1835276500.00 |     12484874.15 |       2.94
+(5 rows)
+
+== 3.3 GROUP BY 2 cột: segment x channel (completed)
+ customer_segment |  channel   | orders |    revenue     
+------------------+------------+--------+----------------
+ Gold             | mobile_app |    254 |  3159976500.00
+ Gold             | web        |    265 |  3051508500.00
+ Gold             | social     |     52 |   643431500.00
+ Platinum         | mobile_app |     72 |   970116500.00
+ Platinum         | web        |     71 |   890386500.00
+ Platinum         | social     |     12 |   145825500.00
+ Silver           | web        |    407 |  5249894000.00
+ Silver           | mobile_app |    420 |  4914144500.00
+ Silver           | social     |     72 |   811601500.00
+ Standard         | mobile_app |    994 | 12619357000.00
+ Standard         | web        |    997 | 12261132000.00
+ Standard         | social     |    264 |  3360570000.00
+(12 rows)
+
+== 3.4 HAVING: khách có >= 10 đơn completed (WHERE lọc dòng, HAVING lọc nhóm)
+ customer_id | completed_orders |   revenue    
+-------------+------------------+--------------
+ CUS000786   |               12 | 127610000.00
+ CUS000575   |               11 | 148920000.00
+ CUS000736   |               10 | 173654000.00
+ CUS000304   |               10 | 150294000.00
+ CUS000422   |               10 | 114106500.00
+ CUS000705   |               10 |  95530000.00
+(6 rows)
+
+-- 3.4 số khách thỏa HAVING
+ customers_10plus_orders 
+-------------------------
+                       6
+(1 row)
+
+== 3.5 HAVING trên metric: shipping_city có revenue completed > 4.7 tỷ
+  shipping_city   | completed_orders |    revenue    
+------------------+------------------+---------------
+ Hanoi            |              422 | 5640258500.00
+ Ho Chi Minh City |              409 | 5085421500.00
+ Da Nang          |              404 | 5080274000.00
+ Bac Ninh         |              401 | 4947624000.00
+ Hue              |              384 | 4862714500.00
+ Vinh             |              394 | 4727211500.00
+(6 rows)
+
+exit=0

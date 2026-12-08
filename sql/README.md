@@ -6,10 +6,10 @@
 |---|---|
 | `student/01_create_oltp.sql` | **Lab 1**: tạo schema `core` + 6 bảng theo data contract (PK, FK, UNIQUE, CHECK, trigger, index). Cuối file có các câu SELECT kiểm tra |
 | `student/01_test_constraints.sql` | **Lab 1**: 14 bản ghi sai → phải bị từ chối (chạy trong transaction, tự ROLLBACK) |
-| `student/02_schema_update.sql` | **Session 02**: timezone DB `Asia/Ho_Chi_Minh` + thêm `orders.order_total` |
-| `student/02_load_seed.sql` | **Session 02**: nạp `data/seed/*.csv` (TRUNCATE + `\copy`, 1 transaction, rerun an toàn) |
-| `student/02_validate_seed.sql` | **Session 02**: kiểm tra số dòng, toàn vẹn, đối soát revenue, KPI baseline |
-| `student/02_business_questions.sql` | **Session 02 – Lab 2**: 10 business questions, mỗi câu có truy vấn validate (kết quả: `reports/session02_business_questions.md`) |
+| `student/02_validate_seed.sql` | **Lab 2 bước 1**: số dòng sau khi nạp seed + toàn vẹn |
+| `student/02_select_aggregate.sql` | **Lab 2 bước 2–3**: SELECT/WHERE/NULL/ORDER BY, Aggregate/GROUP BY/HAVING |
+| `student/02_exercises_basic.sql` | **Lab 2 bước 4**: 10 business questions (TODO 1–10 của khóa học), mỗi câu có validate |
+| `student/02_reconciliation.sql` | **Lab 2 bước 5**: đối soát kết quả 10 câu với baseline |
 | `student/homework/01_create_oltp_7tables.sql` | Bài tập MD01-B1: thiết kế 7 bảng (ID INT + `order_status`) |
 | `student/homework/verify_schema.sql`, `test_constraints.sql` | Kiểm tra cho bản 7 bảng (chạy trên DB riêng, không chạy chung với Lab 1) |
 
@@ -58,33 +58,26 @@ Nhanh trong DBeaver / psql:
 SELECT table_name FROM information_schema.tables WHERE table_schema = 'core' ORDER BY 1;
 ```
 
-## Session 02 – Nạp dataset seed
+## Lab 2 (Session 02)
 
-Dữ liệu: [`data/seed/`](../data/seed/README.md) (10 categories · 1,000 customers · 500 products ·
-5,000 orders · 12,717 order_items · 4,517 payments). Thư mục này được mount vào container tại
-`/data/seed` (`docker-compose.yml`) — nếu container tạo từ trước khi có mount, chạy lại
-`docker compose up -d postgres` để tạo lại container (dữ liệu trong volume vẫn giữ).
-
-```bash
-# (tùy chọn) sinh lại CSV - kết quả luôn giống nhau
-python src/generate_seed.py
-
-docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/01_create_oltp.sql   # nếu DB trống
-docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_schema_update.sql
-docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_load_seed.sql
-docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_validate_seed.sql
-```
-
-Kỳ vọng: `COPY 10 / 1000 / 500 / 5000 / 12717 / 4517`; trong `02_validate_seed.sql` mọi dòng `PASS`.
-`02_load_seed.sql` chạy lại bao nhiêu lần cũng không tạo duplicate.
-
-Lab 2 – 10 business questions (cần seed đã nạp):
+Seed chính thức nằm ở `data/seed/*.csv` (từ `lab_02.zip`: 20 categories · 1,000 customers ·
+500 products · 5,000 orders · 12,717 order_items · 4,517 payments). Script của khóa học
+`scripts/bootstrap.sh` **DROP schema core**, chạy lại `01_create_oltp.sql` rồi `\copy` seed.
+Vì vậy `01_create_oltp.sql` có thêm `categories.parent_category_id`, `orders.shipping_city`,
+`orders.order_total` để khớp seed.
 
 ```bash
-docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_business_questions.sql
+bash scripts/bootstrap.sh       # Git Bash. Kỳ vọng: COPY 20 / 1000 / 500 / 5000 / 12717 / 4517
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_validate_seed.sql     # bước 1
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_select_aggregate.sql  # bước 2-3
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_exercises_basic.sql   # bước 4
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/02_reconciliation.sql    # bước 5
 ```
 
-> Đã chạy `01_test_constraints.sql`? Không sao — script đó ROLLBACK nên không để lại dữ liệu.
+Kỳ vọng: không có `ERROR`; mọi dòng `result` = `PASS`. Log đã chạy: `docs/evidence/session02/`.
+
+> `01_test_constraints.sql` dành cho schema **trống** (Lab 1): khi đã nạp seed, dòng hợp lệ `CAT001`
+> trùng PK với seed nên các test phía sau không còn ý nghĩa.
 
 ### Làm lại từ đầu (xóa sạch dữ liệu)
 

@@ -1,0 +1,928 @@
+Null display is "(null)".
+SET
+=== TODO 1: Tổng số khách hàng active theo city
+       city       | active_customers 
+------------------+------------------
+ Vinh             |              109
+ Bac Ninh         |              107
+ Ho Chi Minh City |              106
+ Hai Phong        |               96
+ Can Tho          |               94
+ Quang Ninh       |               92
+ Da Nang          |               91
+ Hue              |               91
+ Nha Trang        |               88
+ Hanoi            |               82
+(10 rows)
+
+--- TODO 1 validate: tổng các city = tổng khách active
+ total_active | cities 
+--------------+--------
+          956 |     10
+(1 row)
+
+=== TODO 2: Top 10 sản phẩm có unit_price cao nhất
+ price_rank | product_id |    product_name     | category_name | unit_price |    status    
+------------+------------+---------------------+---------------+------------+--------------
+          1 | PRD000073  | Product 073 With    | Kitchen       | 7990000.00 | active
+          2 | PRD000268  | Product 268 Stuff   | Accessories   | 7970000.00 | active
+          3 | PRD000412  | Product 412 Yeah    | Furniture     | 7960000.00 | active
+          4 | PRD000297  | Product 297 Cell    | Skincare      | 7950000.00 | active
+          5 | PRD000300  | Product 300 Term    | Sportswear    | 7920000.00 | active
+          6 | PRD000072  | Product 072 Thank   | Personal Care | 7900000.00 | discontinued
+          7 | PRD000338  | Product 338 Tonight | Accessories   | 7870000.00 | discontinued
+          8 | PRD000361  | Product 361 Think   | Accessories   | 7860000.00 | active
+          9 | PRD000173  | Product 173 Trade   | Skincare      | 7850000.00 | active
+          9 | PRD000241  | Product 241 Hear    | Lifestyle     | 7850000.00 | active
+(10 rows)
+
+--- TODO 2 validate: có sản phẩm nào đồng giá với vị trí thứ 10 nhưng bị LIMIT cắt không?
+ products_at_10th_price 
+------------------------
+                      2
+(1 row)
+
+=== TODO 3: Số đơn theo ngày và status
+ order_day  |  status   | orders 
+------------+-----------+--------
+ 2026-01-01 | cancelled |      1
+ 2026-01-01 | completed |     31
+ 2026-01-01 | confirmed |      1
+ 2026-01-01 | shipped   |      2
+ 2026-01-02 | cancelled |      1
+ 2026-01-02 | completed |     21
+ 2026-01-02 | confirmed |      1
+ 2026-01-02 | shipped   |      2
+ 2026-01-03 | cancelled |      3
+ 2026-01-03 | completed |     22
+ 2026-01-03 | confirmed |      2
+ 2026-01-03 | pending   |      1
+ 2026-01-03 | shipped   |      2
+ 2026-01-04 | cancelled |      2
+ 2026-01-04 | completed |     18
+ 2026-01-04 | confirmed |      2
+ 2026-01-04 | pending   |      2
+ 2026-01-04 | shipped   |      2
+ 2026-01-05 | cancelled |      2
+ 2026-01-05 | completed |     22
+ 2026-01-05 | confirmed |      2
+ 2026-01-05 | pending   |      1
+ 2026-01-05 | shipped   |      5
+ 2026-01-06 | cancelled |      4
+ 2026-01-06 | completed |     21
+ 2026-01-06 | confirmed |      2
+ 2026-01-06 | pending   |      3
+ 2026-01-06 | shipped   |      2
+ 2026-01-07 | completed |     26
+ 2026-01-07 | pending   |      2
+ 2026-01-07 | shipped   |      4
+ 2026-01-08 | cancelled |      2
+ 2026-01-08 | completed |     14
+ 2026-01-08 | pending   |      1
+ 2026-01-08 | shipped   |      5
+ 2026-01-09 | cancelled |      3
+ 2026-01-09 | completed |     20
+ 2026-01-09 | confirmed |      1
+ 2026-01-09 | shipped   |      2
+ 2026-01-10 | completed |     32
+ 2026-01-10 | confirmed |      2
+ 2026-01-10 | pending   |      1
+ 2026-01-10 | shipped   |      4
+ 2026-01-11 | cancelled |      1
+ 2026-01-11 | completed |     16
+ 2026-01-11 | pending   |      4
+ 2026-01-11 | shipped   |      3
+ 2026-01-12 | completed |     23
+ 2026-01-12 | confirmed |      1
+ 2026-01-12 | shipped   |      1
+ 2026-01-13 | completed |     17
+ 2026-01-13 | shipped   |      2
+ 2026-01-14 | cancelled |      2
+ 2026-01-14 | completed |     21
+ 2026-01-14 | shipped   |      3
+ 2026-01-15 | cancelled |      3
+ 2026-01-15 | completed |     16
+ 2026-01-15 | shipped   |      2
+ 2026-01-16 | cancelled |      1
+ 2026-01-16 | completed |     34
+ 2026-01-16 | confirmed |      1
+ 2026-01-16 | shipped   |      2
+ 2026-01-17 | cancelled |      2
+ 2026-01-17 | completed |     18
+ 2026-01-17 | shipped   |      4
+ 2026-01-18 | cancelled |      2
+ 2026-01-18 | completed |     13
+ 2026-01-18 | confirmed |      3
+ 2026-01-18 | pending   |      1
+ 2026-01-18 | shipped   |      5
+ 2026-01-19 | completed |     12
+ 2026-01-19 | confirmed |      3
+ 2026-01-19 | pending   |      1
+ 2026-01-19 | shipped   |      1
+ 2026-01-20 | cancelled |      2
+ 2026-01-20 | completed |     19
+ 2026-01-20 | confirmed |      2
+ 2026-01-20 | pending   |      2
+ 2026-01-20 | shipped   |      1
+ 2026-01-21 | cancelled |      1
+ 2026-01-21 | completed |     19
+ 2026-01-21 | confirmed |      2
+ 2026-01-21 | pending   |      1
+ 2026-01-21 | shipped   |      1
+ 2026-01-22 | completed |     24
+ 2026-01-22 | confirmed |      4
+ 2026-01-22 | pending   |      1
+ 2026-01-22 | shipped   |      2
+ 2026-01-23 | cancelled |      2
+ 2026-01-23 | completed |     20
+ 2026-01-23 | confirmed |      2
+ 2026-01-23 | shipped   |      1
+ 2026-01-24 | cancelled |      1
+ 2026-01-24 | completed |     20
+ 2026-01-24 | confirmed |      1
+ 2026-01-24 | shipped   |      2
+ 2026-01-25 | cancelled |      1
+ 2026-01-25 | completed |     22
+ 2026-01-25 | confirmed |      1
+ 2026-01-25 | shipped   |      2
+ 2026-01-26 | completed |     20
+ 2026-01-26 | shipped   |      2
+ 2026-01-27 | cancelled |      3
+ 2026-01-27 | completed |     27
+ 2026-01-27 | confirmed |      2
+ 2026-01-27 | pending   |      1
+ 2026-01-27 | shipped   |      3
+ 2026-01-28 | completed |     19
+ 2026-01-28 | confirmed |      3
+ 2026-01-28 | shipped   |      3
+ 2026-01-29 | cancelled |      1
+ 2026-01-29 | completed |     15
+ 2026-01-29 | confirmed |      1
+ 2026-01-29 | pending   |      1
+ 2026-01-29 | shipped   |      6
+ 2026-01-30 | cancelled |      2
+ 2026-01-30 | completed |     32
+ 2026-01-30 | confirmed |      1
+ 2026-01-30 | pending   |      1
+ 2026-01-30 | shipped   |      3
+ 2026-01-31 | cancelled |      2
+ 2026-01-31 | completed |     20
+ 2026-01-31 | pending   |      1
+ 2026-02-01 | completed |     17
+ 2026-02-01 | confirmed |      2
+ 2026-02-01 | shipped   |      1
+ 2026-02-02 | cancelled |      2
+ 2026-02-02 | completed |     25
+ 2026-02-02 | confirmed |      1
+ 2026-02-02 | pending   |      2
+ 2026-02-02 | shipped   |      4
+ 2026-02-03 | cancelled |      2
+ 2026-02-03 | completed |     19
+ 2026-02-03 | pending   |      2
+ 2026-02-03 | shipped   |      2
+ 2026-02-04 | cancelled |      1
+ 2026-02-04 | completed |     15
+ 2026-02-04 | shipped   |      2
+ 2026-02-05 | cancelled |      2
+ 2026-02-05 | completed |     18
+ 2026-02-05 | confirmed |      3
+ 2026-02-05 | pending   |      2
+ 2026-02-05 | shipped   |      5
+ 2026-02-06 | completed |     20
+ 2026-02-06 | confirmed |      1
+ 2026-02-06 | pending   |      2
+ 2026-02-06 | shipped   |      2
+ 2026-02-07 | cancelled |      3
+ 2026-02-07 | completed |     20
+ 2026-02-07 | confirmed |      4
+ 2026-02-07 | pending   |      1
+ 2026-02-07 | shipped   |      5
+ 2026-02-08 | completed |     21
+ 2026-02-08 | confirmed |      6
+ 2026-02-08 | pending   |      1
+ 2026-02-08 | shipped   |      7
+ 2026-02-09 | completed |     22
+ 2026-02-09 | confirmed |      2
+ 2026-02-09 | shipped   |      2
+ 2026-02-10 | cancelled |      4
+ 2026-02-10 | completed |     27
+ 2026-02-10 | confirmed |      2
+ 2026-02-10 | shipped   |      4
+ 2026-02-11 | cancelled |      2
+ 2026-02-11 | completed |     16
+ 2026-02-11 | confirmed |      3
+ 2026-02-11 | pending   |      4
+ 2026-02-11 | shipped   |      1
+ 2026-02-12 | cancelled |      2
+ 2026-02-12 | completed |     14
+ 2026-02-12 | confirmed |      1
+ 2026-02-12 | pending   |      2
+ 2026-02-12 | shipped   |      3
+ 2026-02-13 | cancelled |      1
+ 2026-02-13 | completed |     17
+ 2026-02-13 | confirmed |      3
+ 2026-02-13 | pending   |      6
+ 2026-02-13 | shipped   |      3
+ 2026-02-14 | cancelled |      2
+ 2026-02-14 | completed |     23
+ 2026-02-14 | shipped   |      6
+ 2026-02-15 | completed |     23
+ 2026-02-15 | confirmed |      4
+ 2026-02-15 | shipped   |      4
+ 2026-02-16 | cancelled |      2
+ 2026-02-16 | completed |     24
+ 2026-02-16 | shipped   |      4
+ 2026-02-17 | cancelled |      3
+ 2026-02-17 | completed |     20
+ 2026-02-17 | pending   |      1
+ 2026-02-17 | shipped   |      4
+ 2026-02-18 | completed |     16
+ 2026-02-18 | pending   |      2
+ 2026-02-18 | shipped   |      2
+ 2026-02-19 | cancelled |      1
+ 2026-02-19 | completed |     21
+ 2026-02-19 | shipped   |      1
+ 2026-02-20 | cancelled |      2
+ 2026-02-20 | completed |     29
+ 2026-02-20 | confirmed |      4
+ 2026-02-20 | pending   |      2
+ 2026-02-20 | shipped   |      2
+ 2026-02-21 | cancelled |      3
+ 2026-02-21 | completed |     27
+ 2026-02-21 | confirmed |      1
+ 2026-02-21 | shipped   |      3
+ 2026-02-22 | cancelled |      1
+ 2026-02-22 | completed |     21
+ 2026-02-22 | confirmed |      1
+ 2026-02-23 | cancelled |      1
+ 2026-02-23 | completed |     17
+ 2026-02-23 | confirmed |      3
+ 2026-02-23 | shipped   |      4
+ 2026-02-24 | cancelled |      4
+ 2026-02-24 | completed |     28
+ 2026-02-24 | pending   |      1
+ 2026-02-24 | shipped   |      1
+ 2026-02-25 | cancelled |      3
+ 2026-02-25 | completed |     20
+ 2026-02-25 | confirmed |      1
+ 2026-02-25 | shipped   |      2
+ 2026-02-26 | cancelled |      2
+ 2026-02-26 | completed |     27
+ 2026-02-26 | confirmed |      4
+ 2026-02-26 | shipped   |      1
+ 2026-02-27 | cancelled |      1
+ 2026-02-27 | completed |     25
+ 2026-02-27 | confirmed |      3
+ 2026-02-27 | pending   |      1
+ 2026-02-27 | shipped   |      1
+ 2026-02-28 | cancelled |      1
+ 2026-02-28 | completed |     18
+ 2026-02-28 | confirmed |      2
+ 2026-02-28 | shipped   |      2
+ 2026-03-01 | cancelled |      1
+ 2026-03-01 | completed |     19
+ 2026-03-01 | confirmed |      1
+ 2026-03-01 | pending   |      1
+ 2026-03-01 | shipped   |      5
+ 2026-03-02 | cancelled |      1
+ 2026-03-02 | completed |     25
+ 2026-03-02 | confirmed |      2
+ 2026-03-02 | shipped   |      2
+ 2026-03-03 | cancelled |      2
+ 2026-03-03 | completed |     24
+ 2026-03-03 | pending   |      2
+ 2026-03-03 | shipped   |      1
+ 2026-03-04 | cancelled |      1
+ 2026-03-04 | completed |     31
+ 2026-03-04 | confirmed |      5
+ 2026-03-04 | pending   |      1
+ 2026-03-04 | shipped   |      6
+ 2026-03-05 | completed |     24
+ 2026-03-05 | pending   |      1
+ 2026-03-05 | shipped   |      3
+ 2026-03-06 | cancelled |      5
+ 2026-03-06 | completed |     18
+ 2026-03-06 | shipped   |      3
+ 2026-03-07 | cancelled |      1
+ 2026-03-07 | completed |     24
+ 2026-03-07 | confirmed |      2
+ 2026-03-07 | shipped   |      3
+ 2026-03-08 | completed |     31
+ 2026-03-08 | confirmed |      2
+ 2026-03-08 | pending   |      1
+ 2026-03-08 | shipped   |      5
+ 2026-03-09 | cancelled |      3
+ 2026-03-09 | completed |     23
+ 2026-03-09 | confirmed |      1
+ 2026-03-09 | pending   |      1
+ 2026-03-09 | shipped   |      4
+ 2026-03-10 | cancelled |      1
+ 2026-03-10 | completed |     19
+ 2026-03-10 | pending   |      4
+ 2026-03-10 | shipped   |      2
+ 2026-03-11 | cancelled |      2
+ 2026-03-11 | completed |     25
+ 2026-03-11 | confirmed |      1
+ 2026-03-11 | shipped   |      2
+ 2026-03-12 | cancelled |      2
+ 2026-03-12 | completed |     19
+ 2026-03-12 | confirmed |      3
+ 2026-03-12 | pending   |      2
+ 2026-03-12 | shipped   |      3
+ 2026-03-13 | cancelled |      3
+ 2026-03-13 | completed |     23
+ 2026-03-13 | confirmed |      4
+ 2026-03-13 | pending   |      4
+ 2026-03-13 | shipped   |      3
+ 2026-03-14 | cancelled |      1
+ 2026-03-14 | completed |     25
+ 2026-03-14 | confirmed |      1
+ 2026-03-14 | shipped   |      4
+ 2026-03-15 | cancelled |      1
+ 2026-03-15 | completed |     21
+ 2026-03-15 | confirmed |      3
+ 2026-03-15 | shipped   |      2
+ 2026-03-16 | cancelled |      3
+ 2026-03-16 | completed |     14
+ 2026-03-16 | pending   |      1
+ 2026-03-16 | shipped   |      2
+ 2026-03-17 | cancelled |      3
+ 2026-03-17 | completed |     29
+ 2026-03-17 | confirmed |      1
+ 2026-03-17 | shipped   |      2
+ 2026-03-18 | cancelled |      3
+ 2026-03-18 | completed |     23
+ 2026-03-18 | confirmed |      5
+ 2026-03-18 | pending   |      4
+ 2026-03-19 | cancelled |      1
+ 2026-03-19 | completed |     23
+ 2026-03-19 | pending   |      1
+ 2026-03-19 | shipped   |      2
+ 2026-03-20 | completed |     26
+ 2026-03-20 | confirmed |      1
+ 2026-03-20 | shipped   |      2
+ 2026-03-21 | completed |     22
+ 2026-03-21 | confirmed |      2
+ 2026-03-21 | pending   |      1
+ 2026-03-21 | shipped   |      3
+ 2026-03-22 | cancelled |      1
+ 2026-03-22 | completed |     19
+ 2026-03-22 | confirmed |      1
+ 2026-03-22 | pending   |      1
+ 2026-03-22 | shipped   |      3
+ 2026-03-23 | cancelled |      2
+ 2026-03-23 | completed |     25
+ 2026-03-23 | confirmed |      3
+ 2026-03-23 | pending   |      2
+ 2026-03-23 | shipped   |      3
+ 2026-03-24 | cancelled |      2
+ 2026-03-24 | completed |     29
+ 2026-03-24 | confirmed |      4
+ 2026-03-24 | shipped   |      3
+ 2026-03-25 | cancelled |      2
+ 2026-03-25 | completed |     21
+ 2026-03-25 | confirmed |      1
+ 2026-03-25 | pending   |      1
+ 2026-03-25 | shipped   |      1
+ 2026-03-26 | cancelled |      2
+ 2026-03-26 | completed |     28
+ 2026-03-26 | confirmed |      4
+ 2026-03-26 | pending   |      1
+ 2026-03-26 | shipped   |      4
+ 2026-03-27 | cancelled |      3
+ 2026-03-27 | completed |     22
+ 2026-03-27 | confirmed |      1
+ 2026-03-27 | pending   |      2
+ 2026-03-27 | shipped   |      3
+ 2026-03-28 | completed |     23
+ 2026-03-28 | confirmed |      2
+ 2026-03-28 | shipped   |      1
+ 2026-03-29 | cancelled |      1
+ 2026-03-29 | completed |     22
+ 2026-03-29 | shipped   |      2
+ 2026-03-30 | completed |     20
+ 2026-03-30 | confirmed |      3
+ 2026-03-30 | shipped   |      2
+ 2026-03-31 | cancelled |      1
+ 2026-03-31 | completed |     15
+ 2026-03-31 | shipped   |      3
+ 2026-04-01 | cancelled |      3
+ 2026-04-01 | completed |     22
+ 2026-04-01 | confirmed |      1
+ 2026-04-01 | pending   |      1
+ 2026-04-01 | shipped   |      1
+ 2026-04-02 | completed |     15
+ 2026-04-02 | confirmed |      2
+ 2026-04-02 | shipped   |      4
+ 2026-04-03 | cancelled |      3
+ 2026-04-03 | completed |     31
+ 2026-04-03 | confirmed |      1
+ 2026-04-03 | pending   |      3
+ 2026-04-03 | shipped   |      4
+ 2026-04-04 | cancelled |      2
+ 2026-04-04 | completed |     22
+ 2026-04-04 | confirmed |      2
+ 2026-04-04 | pending   |      1
+ 2026-04-04 | shipped   |      2
+ 2026-04-05 | completed |     20
+ 2026-04-05 | confirmed |      2
+ 2026-04-05 | shipped   |      1
+ 2026-04-06 | cancelled |      3
+ 2026-04-06 | completed |     28
+ 2026-04-06 | shipped   |      2
+ 2026-04-07 | cancelled |      1
+ 2026-04-07 | completed |     19
+ 2026-04-07 | confirmed |      1
+ 2026-04-07 | pending   |      1
+ 2026-04-07 | shipped   |      4
+ 2026-04-08 | completed |     25
+ 2026-04-08 | confirmed |      1
+ 2026-04-08 | pending   |      1
+ 2026-04-08 | shipped   |      3
+ 2026-04-09 | cancelled |      1
+ 2026-04-09 | completed |     16
+ 2026-04-09 | confirmed |      1
+ 2026-04-09 | pending   |      1
+ 2026-04-09 | shipped   |      4
+ 2026-04-10 | cancelled |      2
+ 2026-04-10 | completed |     27
+ 2026-04-10 | pending   |      1
+ 2026-04-10 | shipped   |      2
+ 2026-04-11 | cancelled |      2
+ 2026-04-11 | completed |     18
+ 2026-04-11 | confirmed |      4
+ 2026-04-12 | completed |     25
+ 2026-04-12 | pending   |      4
+ 2026-04-12 | shipped   |      3
+ 2026-04-13 | cancelled |      1
+ 2026-04-13 | completed |     22
+ 2026-04-13 | pending   |      1
+ 2026-04-13 | shipped   |      2
+ 2026-04-14 | cancelled |      1
+ 2026-04-14 | completed |     16
+ 2026-04-14 | confirmed |      2
+ 2026-04-14 | pending   |      1
+ 2026-04-14 | shipped   |      1
+ 2026-04-15 | cancelled |      2
+ 2026-04-15 | completed |     24
+ 2026-04-15 | confirmed |      1
+ 2026-04-15 | pending   |      1
+ 2026-04-15 | shipped   |      1
+ 2026-04-16 | cancelled |      1
+ 2026-04-16 | completed |     20
+ 2026-04-16 | confirmed |      2
+ 2026-04-16 | shipped   |      1
+ 2026-04-17 | cancelled |      1
+ 2026-04-17 | completed |     22
+ 2026-04-17 | pending   |      1
+ 2026-04-17 | shipped   |      2
+ 2026-04-18 | cancelled |      1
+ 2026-04-18 | completed |     27
+ 2026-04-18 | confirmed |      1
+ 2026-04-18 | shipped   |      2
+ 2026-04-19 | cancelled |      3
+ 2026-04-19 | completed |     20
+ 2026-04-19 | confirmed |      2
+ 2026-04-19 | shipped   |      3
+ 2026-04-20 | cancelled |      2
+ 2026-04-20 | completed |     16
+ 2026-04-20 | confirmed |      1
+ 2026-04-20 | shipped   |      2
+ 2026-04-21 | cancelled |      3
+ 2026-04-21 | completed |     16
+ 2026-04-21 | confirmed |      1
+ 2026-04-21 | pending   |      1
+ 2026-04-21 | shipped   |      3
+ 2026-04-22 | cancelled |      1
+ 2026-04-22 | completed |     14
+ 2026-04-22 | confirmed |      1
+ 2026-04-22 | pending   |      2
+ 2026-04-23 | cancelled |      1
+ 2026-04-23 | completed |     21
+ 2026-04-23 | confirmed |      3
+ 2026-04-23 | pending   |      2
+ 2026-04-23 | shipped   |      3
+ 2026-04-24 | cancelled |      3
+ 2026-04-24 | completed |     22
+ 2026-04-25 | completed |     13
+ 2026-04-25 | confirmed |      2
+ 2026-04-25 | pending   |      1
+ 2026-04-26 | cancelled |      2
+ 2026-04-26 | completed |     19
+ 2026-04-26 | confirmed |      4
+ 2026-04-26 | shipped   |      2
+ 2026-04-27 | cancelled |      2
+ 2026-04-27 | completed |     25
+ 2026-04-27 | confirmed |      1
+ 2026-04-27 | pending   |      1
+ 2026-04-27 | shipped   |      5
+ 2026-04-28 | completed |     17
+ 2026-04-28 | pending   |      4
+ 2026-04-28 | shipped   |      4
+ 2026-04-29 | cancelled |      1
+ 2026-04-29 | completed |     19
+ 2026-04-29 | confirmed |      1
+ 2026-04-29 | shipped   |      5
+ 2026-04-30 | cancelled |      2
+ 2026-04-30 | completed |     22
+ 2026-04-30 | confirmed |      4
+ 2026-04-30 | shipped   |      1
+ 2026-05-01 | cancelled |      1
+ 2026-05-01 | completed |     14
+ 2026-05-01 | confirmed |      1
+ 2026-05-01 | pending   |      3
+ 2026-05-01 | shipped   |      4
+ 2026-05-02 | cancelled |      1
+ 2026-05-02 | completed |     21
+ 2026-05-02 | confirmed |      1
+ 2026-05-02 | shipped   |      4
+ 2026-05-03 | completed |     30
+ 2026-05-03 | confirmed |      2
+ 2026-05-03 | shipped   |      3
+ 2026-05-04 | cancelled |      1
+ 2026-05-04 | completed |     25
+ 2026-05-04 | confirmed |      2
+ 2026-05-04 | pending   |      1
+ 2026-05-04 | shipped   |      4
+ 2026-05-05 | cancelled |      1
+ 2026-05-05 | completed |     30
+ 2026-05-06 | cancelled |      2
+ 2026-05-06 | completed |     29
+ 2026-05-06 | shipped   |      4
+ 2026-05-07 | cancelled |      1
+ 2026-05-07 | completed |     27
+ 2026-05-07 | confirmed |      1
+ 2026-05-07 | shipped   |      3
+ 2026-05-08 | completed |     24
+ 2026-05-08 | confirmed |      5
+ 2026-05-08 | shipped   |      2
+ 2026-05-09 | cancelled |      1
+ 2026-05-09 | completed |     15
+ 2026-05-09 | confirmed |      1
+ 2026-05-09 | shipped   |      4
+ 2026-05-10 | cancelled |      1
+ 2026-05-10 | completed |     21
+ 2026-05-10 | confirmed |      3
+ 2026-05-10 | pending   |      1
+ 2026-05-10 | shipped   |      1
+ 2026-05-11 | cancelled |      3
+ 2026-05-11 | completed |     17
+ 2026-05-12 | cancelled |      2
+ 2026-05-12 | completed |     20
+ 2026-05-12 | confirmed |      3
+ 2026-05-12 | shipped   |      2
+ 2026-05-13 | completed |     16
+ 2026-05-13 | confirmed |      1
+ 2026-05-13 | pending   |      1
+ 2026-05-13 | shipped   |      3
+ 2026-05-14 | cancelled |      1
+ 2026-05-14 | completed |     26
+ 2026-05-14 | confirmed |      1
+ 2026-05-14 | shipped   |      2
+ 2026-05-15 | cancelled |      1
+ 2026-05-15 | completed |      9
+ 2026-05-15 | confirmed |      4
+ 2026-05-15 | pending   |      1
+ 2026-05-15 | shipped   |      1
+ 2026-05-16 | cancelled |      1
+ 2026-05-16 | completed |     19
+ 2026-05-16 | confirmed |      2
+ 2026-05-16 | pending   |      1
+ 2026-05-16 | shipped   |      5
+ 2026-05-17 | cancelled |      1
+ 2026-05-17 | completed |     21
+ 2026-05-17 | confirmed |      1
+ 2026-05-18 | completed |     19
+ 2026-05-18 | confirmed |      1
+ 2026-05-18 | shipped   |      1
+ 2026-05-19 | cancelled |      1
+ 2026-05-19 | completed |     25
+ 2026-05-19 | confirmed |      1
+ 2026-05-19 | pending   |      1
+ 2026-05-19 | shipped   |      2
+ 2026-05-20 | cancelled |      1
+ 2026-05-20 | completed |     20
+ 2026-05-20 | confirmed |      3
+ 2026-05-20 | pending   |      1
+ 2026-05-20 | shipped   |      5
+ 2026-05-21 | completed |     17
+ 2026-05-21 | shipped   |      2
+ 2026-05-22 | cancelled |      2
+ 2026-05-22 | completed |     17
+ 2026-05-22 | confirmed |      1
+ 2026-05-22 | pending   |      1
+ 2026-05-22 | shipped   |      2
+ 2026-05-23 | completed |     26
+ 2026-05-23 | confirmed |      2
+ 2026-05-23 | pending   |      1
+ 2026-05-23 | shipped   |      2
+ 2026-05-24 | completed |     14
+ 2026-05-24 | confirmed |      2
+ 2026-05-24 | pending   |      1
+ 2026-05-24 | shipped   |      1
+ 2026-05-25 | cancelled |      1
+ 2026-05-25 | completed |     23
+ 2026-05-25 | shipped   |      2
+ 2026-05-26 | cancelled |      2
+ 2026-05-26 | completed |     24
+ 2026-05-26 | confirmed |      3
+ 2026-05-26 | shipped   |      5
+ 2026-05-27 | cancelled |      2
+ 2026-05-27 | completed |     31
+ 2026-05-27 | confirmed |      2
+ 2026-05-27 | shipped   |      2
+ 2026-05-28 | cancelled |      2
+ 2026-05-28 | completed |     26
+ 2026-05-28 | confirmed |      1
+ 2026-05-28 | shipped   |      2
+ 2026-05-29 | cancelled |      1
+ 2026-05-29 | completed |     24
+ 2026-05-29 | shipped   |      3
+ 2026-05-30 | cancelled |      2
+ 2026-05-30 | completed |     24
+ 2026-05-30 | shipped   |      2
+ 2026-05-31 | completed |     21
+ 2026-05-31 | pending   |      2
+ 2026-06-01 | cancelled |      2
+ 2026-06-01 | completed |     17
+ 2026-06-01 | confirmed |      1
+ 2026-06-01 | shipped   |      2
+ 2026-06-02 | cancelled |      2
+ 2026-06-02 | completed |     21
+ 2026-06-02 | confirmed |      5
+ 2026-06-02 | shipped   |      1
+ 2026-06-03 | cancelled |      1
+ 2026-06-03 | completed |     19
+ 2026-06-03 | confirmed |      1
+ 2026-06-03 | pending   |      2
+ 2026-06-03 | shipped   |      2
+ 2026-06-04 | cancelled |      1
+ 2026-06-04 | completed |     27
+ 2026-06-04 | confirmed |      1
+ 2026-06-04 | shipped   |      3
+ 2026-06-05 | cancelled |      1
+ 2026-06-05 | completed |     16
+ 2026-06-05 | confirmed |      1
+ 2026-06-05 | shipped   |      2
+ 2026-06-06 | cancelled |      1
+ 2026-06-06 | completed |     21
+ 2026-06-06 | confirmed |      4
+ 2026-06-06 | pending   |      2
+ 2026-06-06 | shipped   |      5
+ 2026-06-07 | cancelled |      2
+ 2026-06-07 | completed |     25
+ 2026-06-07 | shipped   |      3
+ 2026-06-08 | cancelled |      1
+ 2026-06-08 | completed |     16
+ 2026-06-08 | confirmed |      1
+ 2026-06-08 | pending   |      2
+ 2026-06-08 | shipped   |      2
+ 2026-06-09 | cancelled |      3
+ 2026-06-09 | completed |     17
+ 2026-06-09 | confirmed |      3
+ 2026-06-09 | pending   |      1
+ 2026-06-09 | shipped   |      1
+ 2026-06-10 | completed |     22
+ 2026-06-10 | confirmed |      1
+ 2026-06-10 | pending   |      1
+ 2026-06-10 | shipped   |      3
+ 2026-06-11 | cancelled |      1
+ 2026-06-11 | completed |     24
+ 2026-06-11 | confirmed |      3
+ 2026-06-11 | shipped   |      2
+ 2026-06-12 | completed |     25
+ 2026-06-12 | pending   |      2
+ 2026-06-12 | shipped   |      4
+ 2026-06-13 | cancelled |      2
+ 2026-06-13 | completed |     25
+ 2026-06-13 | confirmed |      3
+ 2026-06-13 | shipped   |      3
+ 2026-06-14 | cancelled |      1
+ 2026-06-14 | completed |     15
+ 2026-06-14 | confirmed |      2
+ 2026-06-14 | pending   |      2
+ 2026-06-14 | shipped   |      3
+ 2026-06-15 | cancelled |      1
+ 2026-06-15 | completed |     18
+ 2026-06-15 | shipped   |      3
+ 2026-06-16 | completed |     24
+ 2026-06-16 | shipped   |      2
+ 2026-06-17 | cancelled |      2
+ 2026-06-17 | completed |     23
+ 2026-06-17 | confirmed |      2
+ 2026-06-17 | pending   |      1
+ 2026-06-17 | shipped   |      4
+ 2026-06-18 | cancelled |      1
+ 2026-06-18 | completed |     33
+ 2026-06-18 | confirmed |      2
+ 2026-06-18 | shipped   |      5
+ 2026-06-19 | cancelled |      2
+ 2026-06-19 | completed |     28
+ 2026-06-19 | confirmed |      2
+ 2026-06-19 | pending   |      1
+ 2026-06-19 | shipped   |      2
+ 2026-06-20 | cancelled |      2
+ 2026-06-20 | completed |     19
+ 2026-06-20 | confirmed |      1
+ 2026-06-20 | pending   |      1
+ 2026-06-20 | shipped   |      3
+ 2026-06-21 | cancelled |      3
+ 2026-06-21 | completed |     18
+ 2026-06-21 | shipped   |      6
+ 2026-06-22 | cancelled |      1
+ 2026-06-22 | completed |     23
+ 2026-06-22 | pending   |      2
+ 2026-06-22 | shipped   |      1
+ 2026-06-23 | completed |     31
+ 2026-06-23 | shipped   |      4
+ 2026-06-24 | completed |     13
+ 2026-06-24 | shipped   |      2
+ 2026-06-25 | cancelled |      2
+ 2026-06-25 | completed |     27
+ 2026-06-25 | shipped   |      3
+ 2026-06-26 | completed |     17
+ 2026-06-26 | confirmed |      2
+ 2026-06-26 | shipped   |      1
+ 2026-06-27 | completed |     18
+ 2026-06-27 | shipped   |      4
+ 2026-06-28 | cancelled |      1
+ 2026-06-28 | completed |     24
+ 2026-06-28 | pending   |      2
+ 2026-06-28 | shipped   |      3
+ 2026-06-29 | completed |     20
+ 2026-06-29 | confirmed |      2
+ 2026-06-29 | shipped   |      1
+(707 rows)
+
+--- TODO 3 (dạng pivot, 1 dòng / ngày) - 10 ngày đầu
+ order_day  | total | pending | confirmed | shipped | completed | cancelled 
+------------+-------+---------+-----------+---------+-----------+-----------
+ 2026-01-01 |    35 |       0 |         1 |       2 |        31 |         1
+ 2026-01-02 |    25 |       0 |         1 |       2 |        21 |         1
+ 2026-01-03 |    30 |       1 |         2 |       2 |        22 |         3
+ 2026-01-04 |    26 |       2 |         2 |       2 |        18 |         2
+ 2026-01-05 |    32 |       1 |         2 |       5 |        22 |         2
+ 2026-01-06 |    32 |       3 |         2 |       2 |        21 |         4
+ 2026-01-07 |    32 |       2 |         0 |       4 |        26 |         0
+ 2026-01-08 |    22 |       1 |         0 |       5 |        14 |         2
+ 2026-01-09 |    26 |       0 |         1 |       2 |        20 |         3
+ 2026-01-10 |    39 |       1 |         2 |       4 |        32 |         0
+(10 rows)
+
+--- TODO 3 validate: tổng số đơn mọi (ngày, status) = 5000
+ total_orders | day_status_rows | days 
+--------------+-----------------+------
+         5000 |             707 |  180
+(1 row)
+
+=== TODO 4: Revenue/AOV của completed orders theo tháng
+   month    | completed_orders |    revenue    |     aov     
+------------+------------------+---------------+-------------
+ 2026-01-01 |              654 | 8231711000.00 | 12586714.07
+ 2026-02-01 |              590 | 7058655000.00 | 11963822.03
+ 2026-03-01 |              712 | 8998721500.00 | 12638653.79
+ 2026-04-01 |              623 | 7801828500.00 | 12522999.20
+ 2026-05-01 |              675 | 8230727000.00 | 12193669.63
+ 2026-06-01 |              626 | 7756301000.00 | 12390257.19
+(6 rows)
+
+--- TODO 4 validate: tổng toàn kỳ, AOV = revenue / orders
+ completed_orders |    revenue     |     aov     
+------------------+----------------+-------------
+             3880 | 48077944000.00 | 12391222.68
+(1 row)
+
+=== TODO 5: Revenue theo category
+ category_id | category_name | parent_category | orders | units |    revenue    
+-------------+---------------+-----------------+--------+-------+---------------
+ CAT012      | Skincare      | Beauty          |    824 |  1217 | 4776238500.00
+ CAT009      | Kitchen       | Home & Living   |    813 |  1163 | 4192039000.00
+ CAT006      | Phones        | Electronics     |    675 |   967 | 3818082500.00
+ CAT015      | Fitness       | Sports          |    587 |   819 | 3648597000.00
+ CAT014      | Personal Care | Beauty          |    604 |   818 | 3518033500.00
+ CAT011      | Home Decor    | Home & Living   |    680 |   978 | 3289578000.00
+ CAT018      | Technology    | Books           |    667 |   962 | 3020981000.00
+ CAT013      | Makeup        | Beauty          |    672 |   946 | 3013922500.00
+ CAT016      | Outdoor       | Sports          |    630 |   879 | 2873363500.00
+ CAT017      | Sportswear    | Sports          |    501 |   685 | 2816603500.00
+ CAT007      | Computers     | Electronics     |    625 |   871 | 2810318000.00
+ CAT008      | Accessories   | Electronics     |    558 |   771 | 2809430000.00
+ CAT010      | Furniture     | Home & Living   |    525 |   727 | 2726178000.00
+ CAT019      | Business      | Books           |    485 |   660 | 2460435500.00
+ CAT020      | Lifestyle     | Books           |    426 |   566 | 2304143500.00
+(15 rows)
+
+--- TODO 5b: gộp lên danh mục cha (parent_category_id)
+ parent_category |    revenue     | revenue_pct 
+-----------------+----------------+-------------
+ Beauty          | 11308194500.00 |       23.52
+ Home & Living   | 10207795000.00 |       21.23
+ Electronics     |  9437830500.00 |       19.63
+ Sports          |  9338564000.00 |       19.42
+ Books           |  7785560000.00 |       16.19
+(5 rows)
+
+--- TODO 5 validate: tổng revenue các category = SUM(order_total) completed
+ revenue_by_category | revenue_orders 
+---------------------+----------------
+      48077944000.00 | 48077944000.00
+(1 row)
+
+=== TODO 6: Top 10 customers theo revenue
+ customer_id |    full_name    | customer_segment |       city       | completed_orders |   revenue    |     aov     
+-------------+-----------------+------------------+------------------+------------------+--------------+-------------
+ CUS000736   | Gordon Rogers   | Standard         | Nha Trang        |               10 | 173654000.00 | 17365400.00
+ CUS000475   | Carla Lee       | Standard         | Hue              |                8 | 164104000.00 | 20513000.00
+ CUS000271   | Cindy Blair     | Standard         | Nha Trang        |                9 | 150793500.00 | 16754833.33
+ CUS000568   | Reginald Austin | Silver           | Can Tho          |                8 | 150558500.00 | 18819812.50
+ CUS000646   | Ashley Small    | Standard         | Vinh             |                9 | 150469500.00 | 16718833.33
+ CUS000304   | Roberto Moon    | Standard         | Ho Chi Minh City |               10 | 150294000.00 | 15029400.00
+ CUS000575   | Jessica Marquez | Gold             | Nha Trang        |               11 | 148920000.00 | 13538181.82
+ CUS000094   | David Marquez   | Standard         | Vinh             |                8 | 148882000.00 | 18610250.00
+ CUS000838   | Nicole Clark    | Standard         | Hanoi            |                7 | 143993000.00 | 20570428.57
+ CUS000920   | Linda Ward      | Gold             | Ho Chi Minh City |                6 | 143088000.00 | 23848000.00
+(10 rows)
+
+--- TODO 6 validate: tính tay khách hạng 1 từ từng đơn
+ customer_id | orders |   revenue    |                                                                                                            order_list                                                                                                             
+-------------+--------+--------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ CUS000736   |     10 | 173654000.00 | ORD003767=28195000.00, ORD000316=7380000.00, ORD002525=13896000.00, ORD004436=20813000.00, ORD003950=3770000.00, ORD004992=18602500.00, ORD003775=41167000.00, ORD003270=5700000.00, ORD004160=20871500.00, ORD004927=13259000.00
+(1 row)
+
+=== TODO 7: Top 10 products theo quantity
+ product_id |      product_name      | category_name | units_sold | orders | net_revenue  
+------------+------------------------+---------------+------------+--------+--------------
+ PRD000289  | Product 289 Bag        | Kitchen       |         55 |     38 | 199996500.00
+ PRD000185  | Product 185 Left       | Makeup        |         45 |     34 |  30996000.00
+ PRD000375  | Product 375 Commercial | Skincare      |         45 |     30 | 208005000.00
+ PRD000251  | Product 251 True       | Skincare      |         43 |     30 |  30954000.00
+ PRD000309  | Product 309 Ability    | Home Decor    |         43 |     26 | 297192000.00
+ PRD000360  | Product 360 Eight      | Computers     |         43 |     31 | 160792000.00
+ PRD000018  | Product 018 Few        | Technology    |         42 |     28 |  62465000.00
+ PRD000428  | Product 428 Week       | Outdoor       |         41 |     29 | 219912000.00
+ PRD000189  | Product 189 Positive   | Makeup        |         40 |     26 |  22905500.00
+ PRD000226  | Product 226 Life       | Sportswear    |         40 |     30 | 194427000.00
+(10 rows)
+
+--- TODO 7 validate: số sản phẩm đồng quantity với vị trí thứ 10
+ units_at_10th | products_with_that_qty 
+---------------+------------------------
+            40 |                      3
+(1 row)
+
+=== TODO 8: Payment success rate
+ payment_success_rate_pct 
+--------------------------
+                    89.77
+(1 row)
+
+--- TODO 8b: theo payment_method
+ payment_method | payments | success | failed | pending | refunded | success_rate_pct 
+----------------+----------+---------+--------+---------+----------+------------------
+ card           |     1127 |    1027 |     60 |      32 |        8 |            91.13
+ bank_transfer  |     1127 |    1013 |     80 |      22 |       12 |            89.88
+ cash           |     1114 |     999 |     65 |      41 |        9 |            89.68
+ e_wallet       |     1149 |    1016 |     71 |      46 |       16 |            88.42
+(4 rows)
+
+--- TODO 8 validate: success + failed + pending + refunded = tổng payment
+ payment_status | payments 
+----------------+----------
+ failed         |      276
+ pending        |      141
+ refunded       |       45
+ success        |     4055
+ (null)         |     4517
+(5 rows)
+
+=== TODO 9: Revenue theo channel
+  channel   | completed_orders |    revenue     |     aov     | revenue_pct 
+------------+------------------+----------------+-------------+-------------
+ mobile_app |             1740 | 21663594500.00 | 12450341.67 |       45.06
+ web        |             1740 | 21452921000.00 | 12329264.94 |       44.62
+ social     |              400 |  4961428500.00 | 12403571.25 |       10.32
+(3 rows)
+
+--- TODO 9 validate: tổng các channel = tổng revenue completed
+ revenue_total  
+----------------
+ 48077944000.00
+(1 row)
+
+=== TODO 10: Đối soát SUM(order_total) với tổng item net amount
+  status   | orders | sum_order_total | sum_item_net_amount | diff | mismatched_orders 
+-----------+--------+-----------------+---------------------+------+-------------------
+ cancelled |    246 |   2986191500.00 |       2986191500.00 | 0.00 |                 0
+ completed |   3880 |  48077944000.00 |      48077944000.00 | 0.00 |                 0
+ confirmed |    266 |   3129764500.00 |       3129764500.00 | 0.00 |                 0
+ pending   |    147 |   1835276500.00 |       1835276500.00 | 0.00 |                 0
+ shipped   |    461 |   5677255500.00 |       5677255500.00 | 0.00 |                 0
+ ALL       |   5000 |  61706432000.00 |      61706432000.00 | 0.00 |                 0
+(6 rows)
+
+--- TODO 10 validate: các order lệch (kỳ vọng 0 dòng) + order thiếu item
+ order_id | order_total | item_net_amount | diff 
+----------+-------------+-----------------+------
+(0 rows)
+
+exit=0

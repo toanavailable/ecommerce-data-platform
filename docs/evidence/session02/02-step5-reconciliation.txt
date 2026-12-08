@@ -1,0 +1,55 @@
+Null display is "(null)".
+SET
+== A. Đối soát kết quả 10 business questions với baseline
+                         check_name                         |     actual     |    expected    | result 
+------------------------------------------------------------+----------------+----------------+--------
+ TODO 1  sum(active by city) = active customers             |            956 |            956 | PASS
+ TODO 3  sum(orders by day,status) = orders                 |           5000 |           5000 | PASS
+ TODO 4  sum(revenue by month) = revenue                    | 48077944000.00 | 48077944000.00 | PASS
+ TODO 4  AVG(order_total) = revenue / orders                |    12391222.68 |    12391222.68 | PASS
+ TODO 5  sum(revenue by category) = revenue                 | 48077944000.00 | 48077944000.00 | PASS
+ TODO 6  sum(revenue by customer) = revenue                 | 48077944000.00 | 48077944000.00 | PASS
+ TODO 7  sum(units by product) = units (completed)          |          13029 |          13029 | PASS
+ TODO 8  success rate (FILTER) = success rate (CASE)        |          89.77 |          89.77 | PASS
+ TODO 9  sum(revenue by channel) = revenue                  | 48077944000.00 | 48077944000.00 | PASS
+ TODO 10 sum(order_total) = sum(item net), all orders       | 61706432000.00 | 61706432000.00 | PASS
+ COUNT orders before JOIN = COUNT DISTINCT after JOIN items |           5000 |           5000 | PASS
+ payments with amount <> order_total = 0                    |              0 |              0 | PASS
+(12 rows)
+
+== B. Phát hiện khi đối soát payment: order chưa có payment theo status
+  status   | orders | with_payment | without_payment 
+-----------+--------+--------------+-----------------
+ completed |   3880 |         3513 |             367
+ shipped   |    461 |          408 |              53
+ confirmed |    266 |          238 |              28
+ cancelled |    246 |          225 |              21
+ pending   |    147 |          133 |              14
+(5 rows)
+
+-- B. Revenue completed có / chưa có payment success
+ completed_orders | revenue_completed | revenue_paid_success | completed_without_payment | revenue_without_payment | completed_payment_not_success 
+------------------+-------------------+----------------------+---------------------------+-------------------------+-------------------------------
+             3880 |    48077944000.00 |       41956514500.00 |                       367 |           4687855500.00 |                           122
+(1 row)
+
+== C. Minh họa lỗi JOIN 1:N: SUM(order_total) SAU khi join order_items
+ orders_before_join | rows_after_join |  wrong_revenue  | correct_revenue | inflation_factor 
+--------------------+-----------------+-----------------+-----------------+------------------
+               3880 |            9933 | 149118692500.00 |  48077944000.00 |             3.10
+(1 row)
+
+== D. Sample 5 order kiểm tra tay: order_total vs từng item
+ order_id  |  status   | order_total | order_item_id | quantity | unit_price | discount_amount |  item_net   |  items_sum  
+-----------+-----------+-------------+---------------+----------+------------+-----------------+-------------+-------------
+ ORD000001 | completed |   700000.00 | ITM00000001   |        1 |  700000.00 |            0.00 |   700000.00 |   700000.00
+ ORD000002 | confirmed |  2669000.00 | ITM00000002   |        1 | 3140000.00 |       471000.00 |  2669000.00 |  2669000.00
+ ORD001000 | completed | 14663000.00 | ITM00002592   |        1 | 3730000.00 |       373000.00 |  3357000.00 | 14663000.00
+ ORD001000 | completed | 14663000.00 | ITM00002593   |        2 | 5500000.00 |            0.00 | 11000000.00 | 14663000.00
+ ORD001000 | completed | 14663000.00 | ITM00002594   |        1 |  360000.00 |        54000.00 |   306000.00 | 14663000.00
+ ORD002500 | completed | 19654000.00 | ITM00006389   |        2 | 6160000.00 |            0.00 | 12320000.00 | 19654000.00
+ ORD002500 | completed | 19654000.00 | ITM00006390   |        1 | 7720000.00 |       386000.00 |  7334000.00 | 19654000.00
+ ORD005000 | shipped   |  6697500.00 | ITM00012717   |        1 | 7050000.00 |       352500.00 |  6697500.00 |  6697500.00
+(8 rows)
+
+exit=0

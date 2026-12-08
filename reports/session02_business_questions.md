@@ -1,167 +1,187 @@
-# Lab 2 – 10 Business Questions (Session 02)
+# Lab 2 – 10 Business Questions: kết quả & nhận xét
 
-- SQL: [`sql/student/02_business_questions.sql`](../sql/student/02_business_questions.sql)
-- Output chạy thật: [`docs/evidence/session02/02-business-questions.txt`](../docs/evidence/session02/02-business-questions.txt)
-- Dữ liệu: dataset seed (01/01/2026 – 30/06/2026, giờ Việt Nam), xem [`data/seed/`](../data/seed/README.md)
+- SQL: [`sql/student/02_exercises_basic.sql`](../sql/student/02_exercises_basic.sql) (TODO 1–10 của khóa học)
+- Output đầy đủ: [`docs/evidence/session02/02-step4-business-questions.txt`](../docs/evidence/session02/02-step4-business-questions.txt)
+- Đối soát: [`sql/student/02_reconciliation.sql`](../sql/student/02_reconciliation.sql) → [`02-step5-reconciliation.txt`](../docs/evidence/session02/02-step5-reconciliation.txt)
+- Dữ liệu: seed chính thức `data/seed/*` – đơn từ 01/01/2026 đến 29/06/2026 (giờ VN)
 
-**Định nghĩa dùng chung:** Revenue = doanh thu net của order `completed`
-(`SUM(order_total)` ở grain order, hoặc `SUM(quantity * unit_price - discount_amount)` ở grain item);
-AOV = Revenue / số order completed. Đơn vị: VND.
+**Quy ước:** Revenue = doanh thu net của order `completed` = `SUM(order_total)`
+(ở grain item: `SUM(quantity * unit_price - discount_amount)`); AOV = Revenue / số order completed. Đơn vị VND.
 
-| # | Nhóm | Câu hỏi | Metric | Grain | Bảng nguồn | Kỹ thuật |
-|---|---|---|---|---|---|---|
-| Q1 | Filter + aggregate | Doanh thu, số đơn, AOV theo tháng | SUM, COUNT, AVG | tháng | orders | WHERE, GROUP BY |
-| Q2 | Filter + aggregate | Đơn ≥ 20 triệu từ 01/05/2026 chiếm bao nhiêu % doanh thu | COUNT/SUM FILTER, % | tháng | orders | WHERE ngày, FILTER |
-| Q3 | Filter + aggregate | Phân khúc khách hàng nào doanh thu/AOV cao nhất | customers, buyers, revenue, AOV | segment | customers, orders | LEFT JOIN, COALESCE, HAVING |
-| Q4 | JOIN report | Doanh thu & lợi nhuận gộp theo category | SUM item net, % | category | orders ⋈ order_items ⋈ products ⋈ categories | **JOIN 4 bảng**, window % |
-| Q5 | JOIN report | Top 10 sản phẩm theo doanh thu net | net revenue, units | product | orders ⋈ order_items ⋈ products ⋈ categories | **JOIN 4 bảng**, RANK |
-| Q6 | JOIN report | Khách hàng chưa từng mua hàng theo thành phố | COUNT | city | customers ⟕ orders | LEFT JOIN + IS NULL |
-| Q7 | Top | Top 10 khách hàng theo doanh thu | revenue, COUNT DISTINCT order, AOV | customer | customers ⋈ orders | **JOIN**, DENSE_RANK |
-| Q8 | Payment | Tỷ lệ thanh toán thành công theo phương thức; order thiếu payment | success rate % | payment_method / order status | payments; orders ⟕ payments | FILTER, GROUPING SETS, LEFT JOIN |
-| Q9 | Channel | Kênh nào hiệu quả nhất | revenue, AOV, cancel rate, share | channel | orders | FILTER, window % |
-| Q10 | Reconcile | Revenue/AOV có khớp giữa orders, order_items, payments | revenue, AOV, độ lệch | phép kiểm | orders ⋈ order_items ⋈ products ⋈ categories; orders ⋈ payments | **JOIN 4 bảng**, CTE, đối soát, fan-out |
-
-Checkpoint slide: ✅ 10 câu · ✅ ≥ 3 truy vấn JOIN nhiều bảng (Q4, Q5, Q10 – JOIN 4 bảng; thêm Q3, Q6, Q7, Q8 JOIN 2 bảng) ·
-✅ truy vấn đối soát revenue/AOV (Q1, Q4, Q9 validate + Q10).
+| TODO | Câu hỏi | Metric | Grain | Bảng nguồn | Filter |
+|---|---|---|---|---|---|
+| 1 | Khách hàng active theo city | COUNT | city | customers | status = active |
+| 2 | Top 10 sản phẩm unit_price cao nhất | unit_price | product | products ⋈ categories | – |
+| 3 | Số đơn theo ngày và status | COUNT | (ngày, status) | orders | – |
+| 4 | Revenue/AOV completed theo tháng | SUM, AVG | tháng | orders | completed |
+| 5 | Revenue theo category | SUM item net | category | orders ⋈ order_items ⋈ products ⋈ categories (+ danh mục cha) | completed |
+| 6 | Top 10 customers theo revenue | SUM(order_total), COUNT DISTINCT | customer | customers ⋈ orders | completed |
+| 7 | Top 10 products theo quantity | SUM(quantity) | product | orders ⋈ order_items ⋈ products ⋈ categories | completed |
+| 8 | Payment success rate | success / payments | toàn bộ, method | payments | – |
+| 9 | Revenue theo channel | SUM, AVG, % | channel | orders | completed |
+| 10 | Đối soát SUM(order_total) vs item net | SUM, chênh lệch | toàn bộ, status, order | orders, order_items | – |
 
 ---
 
-## Kết quả & nhận xét
+### TODO 1. Khách hàng active theo city
 
-### Q1. Doanh thu, số đơn, AOV theo tháng
+| City | Active | | City | Active |
+|---|---:|---|---|---:|
+| Vinh | 109 | | Quang Ninh | 92 |
+| Bac Ninh | 107 | | Da Nang | 91 |
+| Ho Chi Minh City | 106 | | Hue | 91 |
+| Hai Phong | 96 | | Nha Trang | 88 |
+| Can Tho | 94 | | Hanoi | 82 |
 
-| Tháng | Orders | Revenue | AOV |
+**Validate:** 10 city, tổng = 956 khách active (44 inactive bị loại).
+
+### TODO 2. Top 10 sản phẩm có unit_price cao nhất
+
+| # | Product | Category | unit_price | Status |
+|---:|---|---|---:|---|
+| 1 | PRD000073 | Kitchen | 7,990,000 | active |
+| 2 | PRD000268 | Accessories | 7,970,000 | active |
+| 3 | PRD000412 | Furniture | 7,960,000 | active |
+| 4 | PRD000297 | Skincare | 7,950,000 | active |
+| 5 | PRD000300 | Sportswear | 7,920,000 | active |
+| 6 | PRD000072 | Personal Care | 7,900,000 | discontinued |
+| 7 | PRD000338 | Accessories | 7,870,000 | discontinued |
+| 8 | PRD000361 | Accessories | 7,860,000 | active |
+| 9 | PRD000173 | Skincare | 7,850,000 | active |
+| 9 | PRD000241 | Lifestyle | 7,850,000 | active |
+
+**Validate:** có 2 sản phẩm đồng giá 7,850,000 (đồng hạng 9) và cả 2 đều nằm trong top 10 → LIMIT không cắt mất ai.
+Lưu ý top 10 có 2 sản phẩm `discontinued`; nếu câu hỏi là "đang bán" thì thêm `WHERE status = 'active'` (xem 2.4 ở bước 2).
+
+### TODO 3. Số đơn theo ngày và status
+
+707 dòng (ngày, status) trên 180 ngày; output đầy đủ trong log, kèm bảng pivot 1 dòng/ngày.
+**Validate:** tổng mọi dòng = 5,000 order.
+
+### TODO 4. Revenue/AOV completed theo tháng
+
+| Tháng | Completed | Revenue | AOV |
 |---|---:|---:|---:|
-| 2026-01 | 510 | 4,420,706,000 | 8,668,051 |
-| 2026-02 | 499 | 4,392,232,000 | 8,802,068 |
-| 2026-03 | 670 | 5,706,187,000 | 8,516,697 |
-| 2026-04 | 747 | 7,855,542,000 | 10,516,120 |
-| 2026-05 | 615 | 5,719,344,000 | 9,299,746 |
-| 2026-06 | 559 | 4,509,546,000 | 8,067,166 |
+| 2026-01 | 654 | 8,231,711,000 | 12,586,714.07 |
+| 2026-02 | 590 | 7,058,655,000 | 11,963,822.03 |
+| 2026-03 | 712 | 8,998,721,500 | 12,638,653.79 |
+| 2026-04 | 623 | 7,801,828,500 | 12,522,999.20 |
+| 2026-05 | 675 | 8,230,727,000 | 12,193,669.63 |
+| 2026-06 | 626 | 7,756,301,000 | 12,390,257.19 |
+| **Tổng** | **3,880** | **48,077,944,000** | **12,391,222.68** |
 
-Tháng 4 cao nhất cả về số đơn lẫn AOV. Số đơn completed tháng 5–6 giảm một phần vì
-đơn cuối kỳ còn đang `pending/confirmed/shipped`.
-**Validate:** tổng 6 tháng = 32,603,557,000 = tổng toàn kỳ.
+Tháng 3 cao nhất, tháng 2 thấp nhất (cũng là tháng ít ngày nhất). AOV ổn định trong khoảng 11.96–12.64 triệu.
+**Validate:** tổng 6 tháng = revenue toàn kỳ; AVG(order_total) = revenue / orders.
 
-### Q2. Đơn giá trị cao (≥ 20 triệu) từ 01/05/2026
+### TODO 5. Revenue theo category (JOIN 4 bảng)
 
-| Tháng | Completed | Đơn ≥ 20tr | Doanh thu đơn ≥ 20tr | % doanh thu |
-|---|---:|---:|---:|---:|
-| 2026-05 | 615 | 68 | 3,136,222,000 | 54.84 % |
-| 2026-06 | 559 | 56 | 2,277,236,000 | 50.50 % |
+| Category | Danh mục cha | Orders | Units | Revenue |
+|---|---|---:|---:|---:|
+| Skincare | Beauty | 824 | 1,217 | 4,776,238,500 |
+| Kitchen | Home & Living | 813 | 1,163 | 4,192,039,000 |
+| Phones | Electronics | 675 | 967 | 3,818,082,500 |
+| Fitness | Sports | 587 | 819 | 3,648,597,000 |
+| Personal Care | Beauty | 604 | 818 | 3,518,033,500 |
+| Home Decor | Home & Living | 680 | 978 | 3,289,578,000 |
+| Technology | Books | 667 | 962 | 3,020,981,000 |
+| Makeup | Beauty | 672 | 946 | 3,013,922,500 |
+| Outdoor | Sports | 630 | 879 | 2,873,363,500 |
+| Sportswear | Sports | 501 | 685 | 2,816,603,500 |
+| Computers | Electronics | 625 | 871 | 2,810,318,000 |
+| Accessories | Electronics | 558 | 771 | 2,809,430,000 |
+| Furniture | Home & Living | 525 | 727 | 2,726,178,000 |
+| Business | Books | 485 | 660 | 2,460,435,500 |
+| Lifestyle | Books | 426 | 566 | 2,304,143,500 |
 
-~10% số đơn tạo ra hơn 50% doanh thu → doanh thu phụ thuộc mạnh vào đơn giá trị cao.
-**Validate:** đếm trực tiếp bằng WHERE = 124 = 68 + 56.
+Gộp lên danh mục cha: Beauty 23.52% · Home & Living 21.23% · Electronics 19.63% · Sports 19.42% · Books 16.19%.
+Sản phẩm chỉ gắn với 15 danh mục con; 5 danh mục gốc không có sản phẩm trực tiếp.
+**Validate:** tổng 15 category = SUM(order_total) completed = 48,077,944,000 (JOIN không làm mất/nhân dòng).
 
-### Q3. Phân khúc khách hàng (HAVING ≥ 100 đơn)
-
-| Segment | Customers | Buyers | Completed orders | Revenue | AOV |
-|---|---:|---:|---:|---:|---:|
-| regular | 597 | 543 | 2,114 | 19,630,047,000 | 9,285,737 |
-| vip | 136 | 121 | 986 | 8,462,960,000 | 8,583,124 |
-| new | 249 | 203 | 441 | 3,795,750,000 | 8,607,143 |
-
-`regular` đóng góp 60% doanh thu. `vip` có tần suất mua cao nhất (~8 đơn/khách) nhưng AOV không cao hơn.
-Nhóm `unknown` (18 khách NULL segment) bị HAVING loại vì < 100 đơn.
-**Validate:** 982 có segment + 18 NULL = 1,000 (COUNT(col) bỏ qua NULL).
-
-### Q4. Doanh thu theo category (JOIN 4 bảng)
-
-| Category | Orders | Units | Revenue | % | Gross profit |
-|---|---:|---:|---:|---:|---:|
-| Computers & Accessories | 907 | 1,456 | 12,499,513,000 | 38.34 | 3,290,172,000 |
-| Electronics | 836 | 1,296 | 11,080,385,000 | 33.99 | 3,254,795,000 |
-| Sports & Outdoors | 852 | 1,321 | 3,857,846,000 | 11.83 | 1,533,679,000 |
-| Home & Kitchen | 863 | 1,379 | 1,891,962,000 | 5.80 | 627,641,000 |
-| Toys & Kids | 1,234 | 2,085 | 1,135,403,000 | 3.48 | 318,851,000 |
-| Fashion | 710 | 1,109 | 702,970,000 | 2.16 | 195,259,000 |
-| Beauty | 762 | 1,172 | 586,318,000 | 1.80 | 186,705,000 |
-| Health | 442 | 653 | 374,678,000 | 1.15 | 108,954,000 |
-| Books | 725 | 1,123 | 252,189,000 | 0.77 | 80,895,000 |
-| Grocery | 934 | 1,508 | 222,293,000 | 0.68 | 64,763,000 |
-
-2 category công nghệ chiếm 72% doanh thu; `Toys & Kids` bán nhiều đơn nhất nhưng giá trị thấp.
-**Validate:** tổng các category = SUM(order_total) completed = 32,603,557,000.
-
-### Q5. Top 10 sản phẩm (JOIN 4 bảng)
-
-| # | Product | Category | Units | Orders | Net revenue |
-|---:|---|---|---:|---:|---:|
-| 1 | PRD000141 Orbit Earbuds 35 | Electronics | 495 | 337 | 3,761,187,000 |
-| 2 | PRD000070 Pro Keyboard 17 | Computers & Accessories | 73 | 56 | 3,179,944,000 |
-| 3 | PRD000385 Sprint Dumbbell 42 | Sports & Outdoors | 581 | 415 | 2,779,631,000 |
-| 4 | PRD000330 Ultra Monitor 49 | Computers & Accessories | 91 | 56 | 2,531,639,000 |
-| 5 | PRD000021 Nova Camera 90 | Electronics | 41 | 28 | 1,275,541,000 |
-| 6 | PRD000120 Gaming Mouse 49 | Computers & Accessories | 58 | 42 | 946,150,000 |
-| 7 | PRD000201 Zen Smartwatch 55 | Electronics | 45 | 32 | 905,147,000 |
-| 8 | PRD000181 Pulse Earbuds 88 | Electronics | 119 | 93 | 867,315,000 |
-| 9 | PRD000420 X Laptop 33 | Computers & Accessories | 43 | 25 | 723,745,000 |
-| 10 | PRD000100 Ultra Webcam 70 | Computers & Accessories | 17 | 14 | 656,156,000 |
-
-Có 2 kiểu sản phẩm top: bán số lượng lớn (Earbuds, Dumbbell) và giá cao bán ít (Keyboard, Monitor).
-**Validate:** 28 sản phẩm chưa từng bán (26 active, 2 inactive) – tìm bằng LEFT JOIN.
-
-### Q6. Khách hàng chưa từng mua hàng (LEFT JOIN)
-
-80 khách chưa mua, nhiều nhất ở Hà Nội (28) và TP.HCM (25); chỉ 3 khách trong số đó `inactive`
-→ 77 khách active là tệp cần kích hoạt (remarketing).
-**Validate:** LEFT JOIN ra 5,080 dòng = 5,000 order khớp + 80 dòng NULL; `COUNT(*)` ≠ `COUNT(o.order_id)`;
-920 buyers + 80 non-buyers = 1,000.
-
-### Q7. Top 10 khách hàng
+### TODO 6. Top 10 customers theo revenue
 
 | # | Customer | Segment | City | Orders | Revenue | AOV |
 |---:|---|---|---|---:|---:|---:|
-| 1 | CUS000163 Ngo Ngoc Hieu | regular | Can Tho | 4 | 323,060,000 | 80,765,000 |
-| 2 | CUS000805 Pham Ngoc Vy | vip | Ha Noi | 13 | 271,559,000 | 20,889,154 |
-| 3 | CUS000901 Duong Quoc Quynh | regular | Hue | 5 | 233,770,000 | 46,754,000 |
-| 4 | CUS000608 Duong Ngoc Tam | regular | Da Nang | 8 | 205,050,000 | 25,631,250 |
-| 5 | CUS000979 Ly Hoang Mai | regular | Bien Hoa | 6 | 202,351,000 | 33,725,167 |
-| 6 | CUS000949 Tran Gia Quan | vip | Hai Phong | 13 | 201,589,000 | 15,506,846 |
-| 7 | CUS000035 Hoang Bao Tam | vip | Quy Nhon | 9 | 175,123,000 | 19,458,111 |
-| 8 | CUS000896 Tran Ngoc Tam | regular | Can Tho | 4 | 171,285,000 | 42,821,250 |
-| 9 | CUS000075 Pham Kim Binh | vip | Ho Chi Minh | 11 | 169,798,000 | 15,436,182 |
-| 10 | CUS000503 Dang Ngoc Vy | vip | Nha Trang | 12 | 165,720,000 | 13,810,000 |
+| 1 | CUS000736 Gordon Rogers | Standard | Nha Trang | 10 | 173,654,000 | 17,365,400 |
+| 2 | CUS000475 Carla Lee | Standard | Hue | 8 | 164,104,000 | 20,513,000 |
+| 3 | CUS000271 Cindy Blair | Standard | Nha Trang | 9 | 150,793,500 | 16,754,833 |
+| 4 | CUS000568 Reginald Austin | Silver | Can Tho | 8 | 150,558,500 | 18,819,813 |
+| 5 | CUS000646 Ashley Small | Standard | Vinh | 9 | 150,469,500 | 16,718,833 |
+| 6 | CUS000304 Roberto Moon | Standard | Ho Chi Minh City | 10 | 150,294,000 | 15,029,400 |
+| 7 | CUS000575 Jessica Marquez | Gold | Nha Trang | 11 | 148,920,000 | 13,538,182 |
+| 8 | CUS000094 David Marquez | Standard | Vinh | 8 | 148,882,000 | 18,610,250 |
+| 9 | CUS000838 Nicole Clark | Standard | Hanoi | 7 | 143,993,000 | 20,570,429 |
+| 10 | CUS000920 Linda Ward | Gold | Ho Chi Minh City | 6 | 143,088,000 | 23,848,000 |
 
-Khách #1 chỉ 4 đơn nhưng có 1 đơn 227.7 triệu. Revenue dùng `SUM(order_total)` an toàn vì **không** join `order_items`.
-**Validate:** liệt kê tay 4 đơn của khách #1: 28,199,000 + 691,000 + 227,674,000 + 66,496,000 = 323,060,000 ✔.
+7/10 khách top là `Standard` – phân khúc chưa phản ánh giá trị thực → gợi ý xét lại tiêu chí phân khúc.
+Revenue dùng `SUM(order_total)` an toàn vì **không** join `order_items`.
+**Validate:** liệt kê tay 10 đơn của CUS000736, tổng = 173,654,000.
 
-### Q8. Thanh toán
+### TODO 7. Top 10 products theo quantity (đơn completed)
+
+| # | Product | Category | Units | Orders | Net revenue |
+|---:|---|---|---:|---:|---:|
+| 1 | PRD000289 | Kitchen | 55 | 38 | 199,996,500 |
+| 2 | PRD000185 | Makeup | 45 | 34 | 30,996,000 |
+| 3 | PRD000375 | Skincare | 45 | 30 | 208,005,000 |
+| 4 | PRD000251 | Skincare | 43 | 30 | 30,954,000 |
+| 5 | PRD000309 | Home Decor | 43 | 26 | 297,192,000 |
+| 6 | PRD000360 | Computers | 43 | 31 | 160,792,000 |
+| 7 | PRD000018 | Technology | 42 | 28 | 62,465,000 |
+| 8 | PRD000428 | Outdoor | 41 | 29 | 219,912,000 |
+| 9 | PRD000189 | Makeup | 40 | 26 | 22,905,500 |
+| 10 | PRD000226 | Sportswear | 40 | 30 | 194,427,000 |
+
+Bán nhiều chưa chắc doanh thu cao (PRD000185: 45 units nhưng chỉ 31 triệu).
+**Validate:** có **3** sản phẩm cùng 40 units ở vị trí thứ 10 nhưng `LIMIT 10` chỉ giữ 2 (đồng hạng xếp theo
+`product_id`). Nếu muốn giữ cả đồng hạng: dùng `RANK() ... WHERE rnk <= 10`.
+Giả định: chỉ tính đơn `completed` (cùng phạm vi với Revenue).
+
+### TODO 8. Payment success rate
+
+**89.77 %** (4,055 / 4,517 payment).
 
 | Method | Payments | Success | Failed | Pending | Refunded | Success rate |
 |---|---:|---:|---:|---:|---:|---:|
-| card | 1,335 | 1,277 | 40 | 0 | 18 | 95.66 % |
-| e_wallet | 1,339 | 1,274 | 46 | 0 | 19 | 95.15 % |
-| bank_transfer | 934 | 883 | 25 | 13 | 13 | 94.54 % |
-| cash | 909 | 764 | 39 | 89 | 17 | 84.05 % |
-| **ALL** | **4,517** | **4,198** | **150** | **102** | **67** | **92.94 %** |
+| card | 1,127 | 1,027 | 60 | 32 | 8 | 91.13 % |
+| bank_transfer | 1,127 | 1,013 | 80 | 22 | 12 | 89.88 % |
+| cash | 1,114 | 999 | 65 | 41 | 9 | 89.68 % |
+| e_wallet | 1,149 | 1,016 | 71 | 46 | 16 | 88.42 % |
 
-`cash` (COD) thấp nhất do 89 payment còn `pending` (đơn đang giao). 483 order chưa có payment
-= 300 `pending` + 183 `cancelled`; không có order completed/shipped/confirmed nào thiếu payment.
-**Validate:** 4,517 payment + 483 order thiếu payment = 5,000 order.
+**Validate:** 4,055 + 276 + 141 + 45 = 4,517 (ROLLUP).
 
-### Q9. Kênh bán hàng
+### TODO 9. Revenue theo channel
 
-| Channel | All orders | Completed | Revenue | AOV | Cancel rate | Revenue share |
-|---|---:|---:|---:|---:|---:|---:|
-| web | 2,239 | 1,570 | 14,051,635,000 | 8,950,086 | 9.11 % | 43.10 % |
-| mobile_app | 1,992 | 1,468 | 13,716,061,000 | 9,343,366 | 7.48 % | 42.07 % |
-| social | 769 | 562 | 4,835,861,000 | 8,604,735 | 6.11 % | 14.83 % |
+| Channel | Completed | Revenue | AOV | % |
+|---|---:|---:|---:|---:|
+| mobile_app | 1,740 | 21,663,594,500 | 12,450,341.67 | 45.06 |
+| web | 1,740 | 21,452,921,000 | 12,329,264.94 | 44.62 |
+| social | 400 | 4,961,428,500 | 12,403,571.25 | 10.32 |
 
-`web` dẫn đầu doanh thu nhưng tỷ lệ hủy cao nhất; `mobile_app` có AOV cao nhất và tỷ lệ hủy thấp hơn web.
-**Validate:** tổng các kênh = 5,000 order, revenue 32,603,557,000.
+mobile_app và web ngang nhau (~45%), social chỉ ~10% nhưng AOV tương đương → có dư địa tăng trưởng.
+**Validate:** tổng 3 channel = 48,077,944,000.
 
-### Q10. Đối soát Revenue / AOV
+### TODO 10. Đối soát SUM(order_total) với tổng item net amount
 
-| Nguồn | Completed orders | Revenue | AOV |
-|---|---:|---:|---:|
-| `orders.order_total` | 3,600 | 32,603,557,000 | 9,056,543.61 |
-| `order_items ⋈ products ⋈ categories` (net) | 3,600 | 32,603,557,000 | 9,056,543.61 |
-| `payments` (success) | 3,600 | 32,603,557,000 | 9,056,543.61 |
+| Status | Orders | SUM(order_total) | SUM(item net) | Chênh lệch | Order lệch |
+|---|---:|---:|---:|---:|---:|
+| cancelled | 246 | 2,986,191,500 | 2,986,191,500 | 0 | 0 |
+| completed | 3,880 | 48,077,944,000 | 48,077,944,000 | 0 | 0 |
+| confirmed | 266 | 3,129,764,500 | 3,129,764,500 | 0 | 0 |
+| pending | 147 | 1,835,276,500 | 1,835,276,500 | 0 | 0 |
+| shipped | 461 | 5,677,255,500 | 5,677,255,500 | 0 | 0 |
+| **ALL** | **5,000** | **61,706,432,000** | **61,706,432,000** | **0** | **0** |
 
-3 nguồn khớp tuyệt đối. Kiểm tra chất lượng: duplicate PK = 0, `order_total` lệch item = 0,
-order completed chưa thanh toán = 0, order completed không có payment = 0; sample 5 order tính tay khớp.
+Khớp tuyệt đối ở cả tổng lẫn từng order; không có order nào thiếu item.
+Item net được tổng hợp ở grain order **trước** khi join với `orders` để không nhân bản `order_total`.
 
-**Bẫy JOIN 1:N (Q10b):** nếu `SUM(order_total)` **sau khi** join `order_items`, 3,600 order thành
-9,146 dòng và doanh thu bị thổi lên 99,997,780,000 (**×3.07**) — đúng cảnh báo trong slide
-"Không SUM(order_total) sau khi join order_items nếu chưa xử lý grain".
+---
+
+## Bước 5 – Đối soát & phát hiện
+
+- 12/12 check PASS: tổng theo tháng / category / customer / channel đều = 48,077,944,000; AOV = revenue/orders;
+  success rate tính 2 cách bằng nhau; COUNT order trước/sau JOIN không đổi; `payments.amount = order_total`.
+- **Lỗi JOIN 1:N:** `SUM(order_total)` sau khi join `order_items` → 3,880 order thành 9,933 dòng,
+  revenue bị thổi lên 149,118,692,500 (**×3.10**).
+- **Phát hiện dữ liệu:** 367 order `completed` (4,687,855,500 VND) **chưa có payment** và 122 order completed
+  có payment `failed/pending/refunded` → revenue theo payment success (41,956,514,500) thấp hơn revenue theo order.
+  Cần làm rõ với nghiệp vụ trước khi báo cáo doanh thu "đã thu tiền".

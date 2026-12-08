@@ -8,8 +8,11 @@
 --          -v ON_ERROR_STOP=1 -f /sql/student/01_create_oltp.sql
 -- Script idempotent (IF NOT EXISTS / CREATE OR REPLACE): chạy lại không lỗi.
 -- Không nạp seed data ở Lab 1.
+-- Session 02: thêm categories.parent_category_id, orders.shipping_city, orders.order_total
+--   để khớp seed chính thức (scripts/bootstrap.sh DROP schema core rồi chạy lại file này).
 --
 -- Quan hệ (cha 1 ── N con):
+--   categories 1 ── N categories    categories.parent_category_id -> categories (Session 02)
 --   categories 1 ── N products      products.category_id   -> categories
 --   customers  1 ── N orders        orders.customer_id     -> customers
 --   orders     1 ── N order_items   order_items.order_id   -> orders
@@ -34,13 +37,17 @@ CREATE SCHEMA IF NOT EXISTS core;
 CREATE TABLE IF NOT EXISTS core.categories (
     category_id    VARCHAR(10)  NOT NULL,
     category_name  VARCHAR(100) NOT NULL,
+    parent_category_id VARCHAR(10),          -- Session 02 (seed): danh mục cha, NULL = cấp gốc
     source_system  VARCHAR(50)  NOT NULL DEFAULT 'manual',
     ingested_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
     CONSTRAINT pk_categories PRIMARY KEY (category_id),
+    CONSTRAINT fk_categories_parent FOREIGN KEY (parent_category_id)
+        REFERENCES core.categories (category_id),
     CONSTRAINT uq_categories_name UNIQUE (category_name),
     CONSTRAINT ck_categories_id_format CHECK (category_id ~ '^CAT[0-9]{3}$'),
+    CONSTRAINT ck_categories_not_self_parent CHECK (parent_category_id <> category_id),
     CONSTRAINT ck_categories_updated_after_created CHECK (updated_at >= created_at)
 );
 
@@ -102,7 +109,9 @@ CREATE TABLE IF NOT EXISTS core.orders (
     customer_id    VARCHAR(12)  NOT NULL,
     order_date     TIMESTAMPTZ  NOT NULL,
     status         VARCHAR(20)  NOT NULL DEFAULT 'pending',
+    shipping_city  VARCHAR(100),                       -- Session 02 (seed)
     channel        VARCHAR(20)  NOT NULL,
+    order_total    NUMERIC(14,2) NOT NULL DEFAULT 0,   -- Session 02 (seed): tổng tiền net của đơn
     source_system  VARCHAR(50)  NOT NULL DEFAULT 'manual',
     ingested_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -113,6 +122,7 @@ CREATE TABLE IF NOT EXISTS core.orders (
     CONSTRAINT ck_orders_id_format CHECK (order_id ~ '^ORD[0-9]{6}$'),
     CONSTRAINT ck_orders_status CHECK (status IN ('pending', 'confirmed', 'shipped', 'completed', 'cancelled')),
     CONSTRAINT ck_orders_channel CHECK (channel IN ('web', 'mobile_app', 'social')),
+    CONSTRAINT ck_orders_order_total CHECK (order_total >= 0),
     CONSTRAINT ck_orders_updated_after_created CHECK (updated_at >= created_at)
 );
 
@@ -235,7 +245,7 @@ FROM pg_constraint
 WHERE contype = 'p' AND connamespace = 'core'::regnamespace
 ORDER BY 1;
 
--- V3. Quan hệ FK con -> cha (kỳ vọng: 5 dòng)
+-- V3. Quan hệ FK con -> cha (kỳ vọng: 6 dòng = 5 FK Lab 1 + categories.parent_category_id)
 SELECT conrelid::regclass  AS child_table,
        confrelid::regclass AS parent_table,
        conname             AS fk_name,
