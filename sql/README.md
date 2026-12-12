@@ -5,7 +5,7 @@
 | File | Vai trò |
 |---|---|
 | `student/01_create_oltp.sql` | **Lab 1**: tạo schema `core` + 6 bảng theo data contract (PK, FK, UNIQUE, CHECK, trigger, index). Cuối file có các câu SELECT kiểm tra |
-| `student/01_test_constraints.sql` | **Lab 1**: 14 bản ghi sai → phải bị từ chối (chạy trong transaction, tự ROLLBACK) |
+| `student/01_test_constraints.sql` | **Lab 1**: 16 bản ghi sai → phải bị từ chối (chạy trong transaction, tự ROLLBACK) |
 | `student/02_validate_seed.sql` | **Lab 2 bước 1**: số dòng sau khi nạp seed + toàn vẹn |
 | `student/02_select_aggregate.sql` | **Lab 2 bước 2–3**: SELECT/WHERE/NULL/ORDER BY, Aggregate/GROUP BY/HAVING |
 | `student/02_exercises_basic.sql` | **Lab 2 bước 4**: 10 business questions (TODO 1–10 của khóa học), mỗi câu có validate |
@@ -50,7 +50,7 @@ Script idempotent (`IF NOT EXISTS`, `CREATE OR REPLACE`) nên chạy lại khôn
 docker compose exec postgres psql -U de_user -d ecommerce -f /sql/student/01_test_constraints.sql
 ```
 
-Kỳ vọng: dữ liệu hợp lệ insert được; 14 TEST đều báo `ERROR` (`violates check / foreign key /
+Kỳ vọng: dữ liệu hợp lệ insert được; 16 TEST đều báo `ERROR` (`violates check / foreign key /
 unique / not-null constraint`, hoặc lỗi từ trigger `payment_date`); sau ROLLBACK mọi bảng 0 dòng.
 
 Nhanh trong DBeaver / psql:

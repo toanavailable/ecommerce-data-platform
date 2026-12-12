@@ -34,6 +34,11 @@ Chạy trên database trống (0 bảng trong `core`), log: [`lab01-ddl-run.txt`
 Chạy lại lần 2 (rerun): chỉ `NOTICE ... already exists, skipping`, vẫn 6 bảng, exit 0 →
 [`lab01-ddl-rerun.txt`](lab01-ddl-rerun.txt)
 
+> Hai log DDL, ảnh ERD và số liệu ở mục 3 là trạng thái lúc nộp Lab 1. Schema sau đó được bổ sung ở Lab 2
+> (`parent_category_id`, `shipping_city`, `order_total`) và sau khi đối chiếu đáp án (`customer_segment` và
+> `order_total` bắt buộc nhập, index `orders.status`). Log tạo schema hiện tại:
+> [`session02/02-bootstrap.txt`](../session02/02-bootstrap.txt).
+
 ## 4. Bản ghi sai bị constraint từ chối – `sql/student/01_test_constraints.sql`
 
 Chạy trong transaction, `ROLLBACK` ở cuối (Lab 1 không nạp seed data → các bảng vẫn 0 dòng).
@@ -55,5 +60,7 @@ Log: [`lab01-constraint-test.txt`](lab01-constraint-test.txt)
 | 12 | `CAT0001` sai định dạng | `ck_categories_id_format` |
 | 13 | email `not-an-email` | `ck_customers_email_format` |
 | 14 | order thiếu `channel` | NOT NULL |
+| 15 | order thiếu `order_total` | NOT NULL |
+| 16 | customer thiếu `customer_segment` | NOT NULL |
 
-**14/14 bị từ chối**; bộ dữ liệu hợp lệ (1 dòng mỗi bảng) insert thành công trước đó.
+**16/16 bị từ chối**; bộ dữ liệu hợp lệ (1 dòng mỗi bảng) insert thành công trước đó.

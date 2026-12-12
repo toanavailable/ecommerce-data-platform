@@ -18,8 +18,8 @@ INSERT INTO core.customers (customer_id, full_name, email, city, customer_segmen
 VALUES ('CUS000001', 'Nguyen Van An', 'an.nguyen@example.com', 'Ha Noi', 'retail');
 INSERT INTO core.products (product_id, category_id, product_name, unit_price, cost_price)
 VALUES ('PRD000001', 'CAT001', 'Smartphone X', 10000000, 8000000);
-INSERT INTO core.orders (order_id, customer_id, order_date, status, channel)
-VALUES ('ORD000001', 'CUS000001', '2026-12-01 10:00:00+07', 'confirmed', 'web');
+INSERT INTO core.orders (order_id, customer_id, order_date, status, channel, order_total)
+VALUES ('ORD000001', 'CUS000001', '2026-12-01 10:00:00+07', 'confirmed', 'web', 9500000);
 INSERT INTO core.order_items (order_item_id, order_id, product_id, quantity, unit_price, discount_amount)
 VALUES ('ITM00000001', 'ORD000001', 'PRD000001', 1, 10000000, 500000);
 INSERT INTO core.payments (payment_id, order_id, payment_date, payment_method, payment_status, amount)
@@ -56,8 +56,8 @@ ROLLBACK TO SAVEPOINT t;
 \echo ''
 \echo '== TEST 04 [CHECK] order status ngoài danh mục (rule 5)'
 SAVEPOINT t;
-INSERT INTO core.orders (order_id, customer_id, order_date, status, channel)
-VALUES ('ORD000002', 'CUS000001', '2026-12-02 09:00:00+07', 'delivered', 'web');
+INSERT INTO core.orders (order_id, customer_id, order_date, status, channel, order_total)
+VALUES ('ORD000002', 'CUS000001', '2026-12-02 09:00:00+07', 'delivered', 'web', 100000);
 ROLLBACK TO SAVEPOINT t;
 
 \echo ''
@@ -91,22 +91,22 @@ ROLLBACK TO SAVEPOINT t;
 \echo ''
 \echo '== TEST 09 [FK] order của customer không tồn tại (rule 3)'
 SAVEPOINT t;
-INSERT INTO core.orders (order_id, customer_id, order_date, channel)
-VALUES ('ORD000003', 'CUS999999', '2026-12-02 09:00:00+07', 'web');
+INSERT INTO core.orders (order_id, customer_id, order_date, channel, order_total)
+VALUES ('ORD000003', 'CUS999999', '2026-12-02 09:00:00+07', 'web', 100000);
 ROLLBACK TO SAVEPOINT t;
 
 \echo ''
 \echo '== TEST 10 [UNIQUE] email trùng (rule 1)'
 SAVEPOINT t;
-INSERT INTO core.customers (customer_id, full_name, email)
-VALUES ('CUS000002', 'Tran Thi Binh', 'an.nguyen@example.com');
+INSERT INTO core.customers (customer_id, full_name, email, customer_segment)
+VALUES ('CUS000002', 'Tran Thi Binh', 'an.nguyen@example.com', 'retail');
 ROLLBACK TO SAVEPOINT t;
 
 \echo ''
 \echo '== TEST 11 [PK] customer_id trùng (rule 1, rerun không tạo duplicate)'
 SAVEPOINT t;
-INSERT INTO core.customers (customer_id, full_name, email)
-VALUES ('CUS000001', 'Duplicate', 'dup@example.com');
+INSERT INTO core.customers (customer_id, full_name, email, customer_segment)
+VALUES ('CUS000001', 'Duplicate', 'dup@example.com', 'retail');
 ROLLBACK TO SAVEPOINT t;
 
 \echo ''
@@ -119,15 +119,29 @@ ROLLBACK TO SAVEPOINT t;
 \echo ''
 \echo '== TEST 13 [CHECK] email sai định dạng (rule 1)'
 SAVEPOINT t;
-INSERT INTO core.customers (customer_id, full_name, email)
-VALUES ('CUS000004', 'Bad Email', 'not-an-email');
+INSERT INTO core.customers (customer_id, full_name, email, customer_segment)
+VALUES ('CUS000004', 'Bad Email', 'not-an-email', 'retail');
 ROLLBACK TO SAVEPOINT t;
 
 \echo ''
 \echo '== TEST 14 [NOT NULL] order thiếu channel'
 SAVEPOINT t;
+INSERT INTO core.orders (order_id, customer_id, order_date, channel, order_total)
+VALUES ('ORD000004', 'CUS000001', '2026-12-02 09:00:00+07', NULL, 100000);
+ROLLBACK TO SAVEPOINT t;
+
+\echo ''
+\echo '== TEST 15 [NOT NULL] order quên nhập order_total (không tự thành 0)'
+SAVEPOINT t;
 INSERT INTO core.orders (order_id, customer_id, order_date, channel)
-VALUES ('ORD000004', 'CUS000001', '2026-12-02 09:00:00+07', NULL);
+VALUES ('ORD000005', 'CUS000001', '2026-12-02 09:00:00+07', 'web');
+ROLLBACK TO SAVEPOINT t;
+
+\echo ''
+\echo '== TEST 16 [NOT NULL] customer thiếu customer_segment'
+SAVEPOINT t;
+INSERT INTO core.customers (customer_id, full_name, email)
+VALUES ('CUS000005', 'No Segment', 'no.segment@example.com');
 ROLLBACK TO SAVEPOINT t;
 
 ROLLBACK;

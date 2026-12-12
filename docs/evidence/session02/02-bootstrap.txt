@@ -34,6 +34,7 @@ CREATE INDEX
 CREATE INDEX
 CREATE INDEX
 CREATE INDEX
+CREATE INDEX
  table_count |                             tables                             
 -------------+----------------------------------------------------------------
            6 | categories, customers, order_items, orders, payments, products
@@ -82,6 +83,7 @@ CREATE INDEX
  order_items | pk_order_items
  orders      | idx_orders_customer_id
  orders      | idx_orders_order_date
+ orders      | idx_orders_status
  orders      | idx_orders_updated_at
  orders      | pk_orders
  payments    | idx_payments_order_id
@@ -91,7 +93,7 @@ CREATE INDEX
  products    | idx_products_category_id
  products    | idx_products_updated_at
  products    | pk_products
-(20 rows)
+(21 rows)
 
 [4/4] Loading seed data...
 COPY 20

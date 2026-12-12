@@ -34,7 +34,7 @@ ecommerce-data-platform/
 │   ├── README.md                   # Hướng dẫn chạy scripts
 │   └── student/
 │       ├── 01_create_oltp.sql      # DDL 6 bảng + constraint + index (bootstrap.sh dùng file này)
-│       ├── 01_test_constraints.sql # Lab 1: 14 bản ghi sai phải bị từ chối (chạy trên DB trống)
+│       ├── 01_test_constraints.sql # Lab 1: 16 bản ghi sai phải bị từ chối (chạy trên DB trống)
 │       ├── 02_validate_seed.sql    # Lab 2 bước 1: kiểm tra số dòng sau khi nạp seed
 │       ├── 02_select_aggregate.sql # Lab 2 bước 2-3: SELECT/WHERE/NULL/ORDER BY, GROUP BY/HAVING
 │       ├── 02_exercises_basic.sql  # Lab 2 bước 4: 10 business questions (TODO 1-10)

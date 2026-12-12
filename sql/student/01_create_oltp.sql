@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS core.customers (
     email             VARCHAR(200) NOT NULL,
     phone             VARCHAR(20),
     city              VARCHAR(100),
-    customer_segment  VARCHAR(30),
+    customer_segment  VARCHAR(30)  NOT NULL,
     status            VARCHAR(20)  NOT NULL DEFAULT 'active',
     source_system     VARCHAR(50)  NOT NULL DEFAULT 'manual',
     ingested_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS core.orders (
     status         VARCHAR(20)  NOT NULL DEFAULT 'pending',
     shipping_city  VARCHAR(100),                       -- Session 02 (seed)
     channel        VARCHAR(20)  NOT NULL,
-    order_total    NUMERIC(14,2) NOT NULL DEFAULT 0,   -- Session 02 (seed): tổng tiền net của đơn
+    order_total    NUMERIC(14,2) NOT NULL,             -- Session 02 (seed): tổng tiền net; không DEFAULT để quên nhập thì báo lỗi
     source_system  VARCHAR(50)  NOT NULL DEFAULT 'manual',
     ingested_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -211,6 +211,7 @@ CREATE OR REPLACE TRIGGER trg_payments_date_not_before_order
 --   * cột FK: PostgreSQL không tự tạo index cho FK -> join / xóa cha chậm
 --   * updated_at: rule 8 nạp dữ liệu mới theo updated_at (incremental load)
 --   * order_date / payment_date: lọc theo ngày cho KPI daily / monthly
+--   * orders.status: hầu hết KPI lọc status = 'completed'
 -- ---------------------------------------------------------------------
 CREATE INDEX IF NOT EXISTS idx_products_category_id     ON core.products    (category_id);
 CREATE INDEX IF NOT EXISTS idx_orders_customer_id       ON core.orders      (customer_id);
@@ -218,6 +219,7 @@ CREATE INDEX IF NOT EXISTS idx_order_items_order_id     ON core.order_items (ord
 CREATE INDEX IF NOT EXISTS idx_order_items_product_id   ON core.order_items (product_id);
 CREATE INDEX IF NOT EXISTS idx_payments_order_id        ON core.payments    (order_id);
 
+CREATE INDEX IF NOT EXISTS idx_orders_status            ON core.orders      (status);
 CREATE INDEX IF NOT EXISTS idx_orders_order_date        ON core.orders      (order_date);
 CREATE INDEX IF NOT EXISTS idx_payments_payment_date    ON core.payments    (payment_date);
 

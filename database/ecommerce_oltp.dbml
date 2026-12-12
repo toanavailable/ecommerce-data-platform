@@ -24,7 +24,7 @@ Table core.customers {
   email varchar(200) [not null, unique, note: 'định dạng email hợp lệ']
   phone varchar(20)
   city varchar(100)
-  customer_segment varchar(30)
+  customer_segment varchar(30) [not null]
   status varchar(20) [not null, default: 'active', note: 'active | inactive']
   source_system varchar(50) [not null, default: 'manual']
   ingested_at timestamptz [not null, default: `now()`]
@@ -57,7 +57,7 @@ Table core.orders {
   status varchar(20) [not null, default: 'pending', note: 'pending | confirmed | shipped | completed | cancelled']
   shipping_city varchar(100) [note: 'Session 02']
   channel varchar(20) [not null, note: 'web | mobile_app | social']
-  order_total numeric(14,2) [not null, default: 0, note: 'Session 02: SUM(item net), >= 0']
+  order_total numeric(14,2) [not null, note: 'Session 02: SUM(item net), >= 0']
   source_system varchar(50) [not null, default: 'manual']
   ingested_at timestamptz [not null, default: `now()`]
   created_at timestamptz [not null, default: `now()`]
@@ -65,6 +65,7 @@ Table core.orders {
 
   indexes {
     customer_id
+    status
     order_date
     updated_at
   }

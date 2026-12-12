@@ -1,4 +1,3 @@
-$ psql -U de_user -d ecommerce -f sql/student/01_test_constraints.sql
 BEGIN
 == Dữ liệu hợp lệ dùng làm bảng cha (sẽ ROLLBACK)
 INSERT 0 1
@@ -21,37 +20,37 @@ INSERT 0 1
 == TEST 01 [CHECK] quantity = 0 (rule 4)
 SAVEPOINT
 psql:/sql/student/01_test_constraints.sql:39: ERROR:  new row for relation "order_items" violates check constraint "ck_order_items_quantity"
-DETAIL:  Failing row contains (ITM00000002, ORD000001, PRD000001, 0, 10000000.00, 0.00, manual, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00).
+DETAIL:  Failing row contains (ITM00000002, ORD000001, PRD000001, 0, 10000000.00, 0.00, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
 ROLLBACK
 
 == TEST 02 [CHECK] discount vượt gross amount (rule 4)
 SAVEPOINT
 psql:/sql/student/01_test_constraints.sql:46: ERROR:  new row for relation "order_items" violates check constraint "ck_order_items_discount"
-DETAIL:  Failing row contains (ITM00000003, ORD000001, PRD000001, 1, 100000.00, 200000.00, manual, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00).
+DETAIL:  Failing row contains (ITM00000003, ORD000001, PRD000001, 1, 100000.00, 200000.00, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
 ROLLBACK
 
 == TEST 03 [CHECK] giá bán âm (rule 2)
 SAVEPOINT
 psql:/sql/student/01_test_constraints.sql:53: ERROR:  new row for relation "products" violates check constraint "ck_products_unit_price"
-DETAIL:  Failing row contains (PRD000002, CAT001, Bad price, -1.00, 0.00, active, manual, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00).
+DETAIL:  Failing row contains (PRD000002, CAT001, Bad price, -1.00, 0.00, active, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
 ROLLBACK
 
 == TEST 04 [CHECK] order status ngoài danh mục (rule 5)
 SAVEPOINT
 psql:/sql/student/01_test_constraints.sql:60: ERROR:  new row for relation "orders" violates check constraint "ck_orders_status"
-DETAIL:  Failing row contains (ORD000002, CUS000001, 2026-12-02 02:00:00+00, delivered, web, manual, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00).
+DETAIL:  Failing row contains (ORD000002, CUS000001, 2026-12-02 02:00:00+00, delivered, null, web, 100000.00, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
 ROLLBACK
 
 == TEST 05 [CHECK] payment status ngoài danh mục (rule 6)
 SAVEPOINT
 psql:/sql/student/01_test_constraints.sql:67: ERROR:  new row for relation "payments" violates check constraint "ck_payments_status"
-DETAIL:  Failing row contains (PAY000002, ORD000001, 2026-12-01 04:00:00+00, card, done, 100.00, manual, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00).
+DETAIL:  Failing row contains (PAY000002, ORD000001, 2026-12-01 04:00:00+00, card, done, 100.00, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
 ROLLBACK
 
 == TEST 06 [CHECK] payment amount âm
 SAVEPOINT
 psql:/sql/student/01_test_constraints.sql:74: ERROR:  new row for relation "payments" violates check constraint "ck_payments_amount"
-DETAIL:  Failing row contains (PAY000003, ORD000001, 2026-12-01 04:00:00+00, cash, success, -50000.00, manual, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00).
+DETAIL:  Failing row contains (PAY000003, ORD000001, 2026-12-01 04:00:00+00, cash, success, -50000.00, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
 ROLLBACK
 
 == TEST 07 [TRIGGER] payment_date trước order_date (rule 7)
@@ -87,19 +86,31 @@ ROLLBACK
 == TEST 12 [CHECK] ID sai định dạng data contract
 SAVEPOINT
 psql:/sql/student/01_test_constraints.sql:116: ERROR:  new row for relation "categories" violates check constraint "ck_categories_id_format"
-DETAIL:  Failing row contains (CAT0001, Wrong id format, manual, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00).
+DETAIL:  Failing row contains (CAT0001, Wrong id format, null, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
 ROLLBACK
 
 == TEST 13 [CHECK] email sai định dạng (rule 1)
 SAVEPOINT
 psql:/sql/student/01_test_constraints.sql:123: ERROR:  new row for relation "customers" violates check constraint "ck_customers_email_format"
-DETAIL:  Failing row contains (CUS000004, Bad Email, not-an-email, null, null, null, active, manual, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00).
+DETAIL:  Failing row contains (CUS000004, Bad Email, not-an-email, null, null, retail, active, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
 ROLLBACK
 
 == TEST 14 [NOT NULL] order thiếu channel
 SAVEPOINT
 psql:/sql/student/01_test_constraints.sql:130: ERROR:  null value in column "channel" of relation "orders" violates not-null constraint
-DETAIL:  Failing row contains (ORD000004, CUS000001, 2026-12-02 02:00:00+00, pending, null, manual, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00, 2026-12-06 12:16:35.812795+00).
+DETAIL:  Failing row contains (ORD000004, CUS000001, 2026-12-02 02:00:00+00, pending, null, null, 100000.00, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
+ROLLBACK
+
+== TEST 15 [NOT NULL] order quên nhập order_total (không tự thành 0)
+SAVEPOINT
+psql:/sql/student/01_test_constraints.sql:137: ERROR:  null value in column "order_total" of relation "orders" violates not-null constraint
+DETAIL:  Failing row contains (ORD000005, CUS000001, 2026-12-02 02:00:00+00, pending, null, web, null, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
+ROLLBACK
+
+== TEST 16 [NOT NULL] customer thiếu customer_segment
+SAVEPOINT
+psql:/sql/student/01_test_constraints.sql:144: ERROR:  null value in column "customer_segment" of relation "customers" violates not-null constraint
+DETAIL:  Failing row contains (CUS000005, No Segment, no.segment@example.com, null, null, null, active, manual, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00, 2026-12-12 04:31:43.089558+00).
 ROLLBACK
 ROLLBACK
 
