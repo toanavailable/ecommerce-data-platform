@@ -10,6 +10,7 @@
 | `student/02_select_aggregate.sql` | **Lab 2 bước 2–3**: SELECT/WHERE/NULL/ORDER BY, Aggregate/GROUP BY/HAVING |
 | `student/02_exercises_basic.sql` | **Lab 2 bước 4**: 10 business questions (TODO 1–10 của khóa học), mỗi câu có validate |
 | `student/02_reconciliation.sql` | **Lab 2 bước 5**: đối soát kết quả 10 câu với baseline |
+| `student/03_exercises_advanced.sql` | **Lab 3**: báo cáo CTE, running revenue, DENSE_RANK, RFM, cohort; đối soát ở cuối file |
 | `student/homework/01_create_oltp_7tables.sql` | Bài tập MD01-B1: thiết kế 7 bảng (ID INT + `order_status`) |
 | `student/homework/verify_schema.sql`, `test_constraints.sql` | Kiểm tra cho bản 7 bảng (chạy trên DB riêng, không chạy chung với Lab 1) |
 
@@ -78,6 +79,17 @@ Kỳ vọng: không có `ERROR`; mọi dòng `result` = `PASS`. Log đã chạy:
 
 > `01_test_constraints.sql` dành cho schema **trống** (Lab 1): khi đã nạp seed, dòng hợp lệ `CAT001`
 > trùng PK với seed nên các test phía sau không còn ý nghĩa.
+
+## Lab 3 (Session 03)
+
+Cần seed đã nạp (`scripts/bootstrap.sh`):
+
+```bash
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/03_exercises_advanced.sql
+```
+
+Kỳ vọng: 16 dòng `PASS` ở cuối. Script chỉ tạo `TEMP VIEW`, không thay đổi schema `core`.
+Các lệnh `\echo`, `\set`, `\pset` chỉ chạy được trong psql; nếu dùng DBeaver thì chọn và chạy từng câu SQL.
 
 ### Làm lại từ đầu (xóa sạch dữ liệu)
 
