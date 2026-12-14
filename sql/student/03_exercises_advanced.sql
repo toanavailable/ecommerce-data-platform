@@ -153,13 +153,13 @@ LIMIT 12;
 -- =====================================================================
 -- TODO 4: first_purchase, recency, frequency, monetary.
 -- GRAIN: 1 dòng / customer có >= 1 order completed.
--- Mốc tính recency = ngày sau ngày có đơn cuối trong dữ liệu (2026-06-30), KHÔNG dùng now(),
+-- Mốc tính recency = ngày có order completed cuối cùng trong dữ liệu (2026-06-29), KHÔNG dùng now(),
 -- để chạy lại lúc nào cũng ra cùng kết quả.
 -- Điểm 1-5 dùng CUME_DIST thay NTILE: NTILE có thể cho 2 khách cùng frequency điểm khác nhau.
 -- =====================================================================
 CREATE OR REPLACE TEMP VIEW v_customer_rfm AS
 WITH as_of AS (
-    SELECT MAX(order_date)::date + 1 AS as_of_date FROM core.orders
+    SELECT MAX(order_date)::date AS as_of_date FROM core.orders WHERE status = 'completed'
 ),
 customer_metrics AS (
     SELECT o.customer_id,
@@ -261,6 +261,103 @@ GROUP BY cohort_month
 ORDER BY cohort_month;
 
 -- =====================================================================
+-- PHẦN BỔ SUNG theo "Hướng dẫn thực hành Lab 3" (bản 14/12/2026): Lab 3.2, 3.5, 3.1 + 3.8
+-- =====================================================================
+
+-- =====================================================================
+-- Lab 3.2: Window function giữ nguyên dòng.
+-- GRAIN: 1 dòng / order completed. GROUP BY sẽ gộp còn 1 dòng; SUM() OVER () giữ đủ mọi order và chỉ
+-- thêm cột tổng. LIMIT chỉ giới hạn hiển thị, window vẫn tính trên toàn bộ order completed.
+-- =====================================================================
+CREATE OR REPLACE TEMP VIEW v_order_with_total AS
+SELECT order_id, customer_id, order_total,
+       SUM(order_total) OVER () AS total_completed_revenue,
+       ROUND(100.0 * order_total / SUM(order_total) OVER (), 4) AS pct_of_total
+FROM core.orders
+WHERE status = 'completed';
+
+\echo ''
+\echo '=== Lab 3.2: SUM() OVER () giữ nguyên từng order (20 dòng đầu)'
+SELECT * FROM v_order_with_total ORDER BY order_id LIMIT 20;
+
+-- =====================================================================
+-- Lab 3.5: LAG / LEAD và MoM growth.
+-- GRAIN: 1 dòng / tháng. Tháng đầu không có prev, tháng cuối không có next -> NULL.
+-- LAG/LEAD lấy DÒNG liền kề, chỉ đúng là "tháng trước/sau" khi dữ liệu không hổng tháng
+-- (kiểm tra ở phần đối soát). NULLIF tránh chia cho 0.
+-- =====================================================================
+CREATE OR REPLACE TEMP VIEW v_mom_growth AS
+WITH monthly AS (                   -- 1 dòng / tháng
+    SELECT date_trunc('month', order_date)::date AS month, SUM(order_total) AS revenue
+    FROM core.orders
+    WHERE status = 'completed'
+    GROUP BY 1
+),
+with_neighbors AS (
+    SELECT month, revenue,
+           LAG(revenue)  OVER (ORDER BY month) AS prev_revenue,
+           LEAD(revenue) OVER (ORDER BY month) AS next_revenue
+    FROM monthly
+)
+SELECT month, revenue, prev_revenue, next_revenue,
+       revenue - prev_revenue AS delta,
+       ROUND(100.0 * (revenue - prev_revenue) / NULLIF(prev_revenue, 0), 2) AS mom_growth_pct
+FROM with_neighbors;
+
+\echo ''
+\echo '=== Lab 3.5: LAG / LEAD và MoM growth'
+SELECT * FROM v_mom_growth ORDER BY month;
+
+-- =====================================================================
+-- Lab 3.1 + 3.8: Daily KPI dataset cho dashboard (CTE nhiều bước).
+-- GRAIN: 1 dòng / report_date (ngày có ít nhất 1 order completed).
+-- METRIC:
+--   total_orders, total_revenue, average_order_value : order completed, theo order_date
+--   active_customers     : số khách KHÁC NHAU có order completed trong ngày
+--   new_customers        : khách có order completed ĐẦU TIÊN đúng ngày đó
+--   payment_success_rate : payment success / mọi payment, neo theo PAYMENT_DATE (không phải order_date)
+-- Không lấy trung bình payment_success_rate các ngày để ra tỷ lệ toàn kỳ: mỗi ngày có số payment khác nhau.
+-- =====================================================================
+CREATE OR REPLACE TEMP VIEW v_daily_kpi AS
+WITH completed AS (                 -- 1 dòng / order completed
+    SELECT order_id, customer_id, order_date::date AS report_date, order_total
+    FROM core.orders
+    WHERE status = 'completed'
+),
+first_purchase AS (                 -- 1 dòng / customer
+    SELECT customer_id, MIN(report_date) AS first_purchase_date
+    FROM completed
+    GROUP BY customer_id
+),
+daily_orders AS (                   -- 1 dòng / ngày
+    SELECT c.report_date,
+           COUNT(*)                      AS total_orders,
+           SUM(c.order_total)            AS total_revenue,
+           COUNT(DISTINCT c.customer_id) AS active_customers,
+           COUNT(DISTINCT c.customer_id)
+               FILTER (WHERE fp.first_purchase_date = c.report_date) AS new_customers,
+           ROUND(AVG(c.order_total), 2)  AS average_order_value
+    FROM completed c
+    JOIN first_purchase fp USING (customer_id)
+    GROUP BY c.report_date
+),
+daily_payments AS (                 -- 1 dòng / ngày thanh toán
+    SELECT payment_date::date AS report_date,
+           ROUND(100.0 * COUNT(*) FILTER (WHERE payment_status = 'success')
+                 / NULLIF(COUNT(*), 0), 2) AS payment_success_rate
+    FROM core.payments
+    GROUP BY 1
+)
+SELECT d.report_date, d.total_orders, d.total_revenue, d.active_customers, d.new_customers,
+       d.average_order_value, p.payment_success_rate
+FROM daily_orders d
+LEFT JOIN daily_payments p USING (report_date);   -- giữ cả ngày không có payment
+
+\echo ''
+\echo '=== Lab 3.8: Daily KPI dataset'
+SELECT * FROM v_daily_kpi ORDER BY report_date;
+
+-- =====================================================================
 -- ĐỐI SOÁT: so kết quả các view ở trên với số tính trực tiếp từ bảng gốc
 -- =====================================================================
 \echo ''
@@ -318,6 +415,44 @@ checks (check_name, actual, expected) AS (
            (SELECT COUNT(*) FROM (SELECT activity_month AS month, SUM(active_customers) AS n
                                   FROM v_cohort GROUP BY 1) x
              JOIN v_monthly_report r USING (month) WHERE x.n <> r.customers), 0
+    UNION ALL
+    SELECT 'Lab 3.2 số dòng = số order completed (không bị gộp)',
+           (SELECT COUNT(*) FROM v_order_with_total), orders FROM base
+    UNION ALL
+    SELECT 'Lab 3.2 số dòng có cột tổng khác revenue',
+           (SELECT COUNT(*) FROM v_order_with_total t WHERE t.total_completed_revenue <> b.revenue), 0 FROM base b
+    UNION ALL
+    SELECT 'Lab 3.5 số tháng liên tục, không hổng',
+           (SELECT COUNT(*) FROM v_mom_growth),
+           (SELECT COUNT(*) FROM generate_series((SELECT MIN(month) FROM v_mom_growth)::timestamp,
+                                                 (SELECT MAX(month) FROM v_mom_growth)::timestamp, interval '1 month'))
+    UNION ALL
+    SELECT 'Lab 3.5 prev/next lệch revenue tháng liền kề (tháng đầu, cuối phải NULL)',
+           (SELECT COUNT(*) FROM v_mom_growth g
+             LEFT JOIN v_mom_growth p ON p.month = (g.month - interval '1 month')::date
+             LEFT JOIN v_mom_growth n ON n.month = (g.month + interval '1 month')::date
+             WHERE g.prev_revenue IS DISTINCT FROM p.revenue OR g.next_revenue IS DISTINCT FROM n.revenue), 0
+    UNION ALL
+    SELECT 'Lab 3.5 mom_growth_pct lệch mom_pct của TODO 1',
+           (SELECT COUNT(*) FROM v_mom_growth g JOIN v_monthly_report r USING (month)
+             WHERE g.mom_growth_pct IS DISTINCT FROM r.mom_pct), 0
+    UNION ALL
+    SELECT 'Lab 3.8 mỗi report_date đúng 1 dòng',
+           (SELECT COUNT(*) FROM v_daily_kpi), (SELECT COUNT(DISTINCT report_date) FROM v_daily_kpi)
+    UNION ALL
+    SELECT 'Lab 3.8 tổng total_orders = orders', (SELECT SUM(total_orders) FROM v_daily_kpi), orders FROM base
+    UNION ALL
+    SELECT 'Lab 3.8 tổng total_revenue = revenue', (SELECT SUM(total_revenue) FROM v_daily_kpi), revenue FROM base
+    UNION ALL
+    SELECT 'Lab 3.8 tổng new_customers = buyer completed',
+           (SELECT SUM(new_customers) FROM v_daily_kpi), customers FROM base
+    UNION ALL
+    SELECT 'Lab 3.8 ngày vi phạm new <= active <= orders',
+           (SELECT COUNT(*) FROM v_daily_kpi
+             WHERE new_customers > active_customers OR active_customers > total_orders), 0
+    UNION ALL
+    SELECT 'Lab 3.8 ngày có payment_success_rate ngoài 0-100',
+           (SELECT COUNT(*) FROM v_daily_kpi WHERE payment_success_rate NOT BETWEEN 0 AND 100), 0
 )
 SELECT check_name, actual, expected,
        CASE WHEN actual = expected THEN 'PASS' ELSE 'FAIL' END AS result

@@ -12,7 +12,7 @@ SOURCES (CSV/JSON/API) -> RAW -> STAGING -> CORE (PostgreSQL OLTP) -> MART -> AN
 |---|---|---|---|
 | Session 01 – Lab | OLTP 6 bảng theo data contract ([`labs/session_01.md`](labs/session_01.md)) | ✅ | [`docs/evidence/lab01/`](docs/evidence/lab01/README.md) |
 | Session 02 – Lab 2 | Seed chính thức + SELECT/WHERE/NULL + GROUP BY/HAVING + 10 business questions + đối soát ([`labs/session_02.md`](labs/session_02.md)) | ✅ | [`docs/evidence/session02/`](docs/evidence/session02/README.md), [`reports/session02_business_questions.md`](reports/session02_business_questions.md) |
-| Session 03 – Lab 3 | CTE, window functions, running total, RFM, cohort ([`labs/session_03.md`](labs/session_03.md)) | ✅ | [`docs/evidence/session03/`](docs/evidence/session03/README.md), [`reports/session03_customer_analytics.md`](reports/session03_customer_analytics.md) |
+| Session 03 – Lab 3 | CTE, window functions, running total, LAG/LEAD, RFM, cohort, daily KPI ([`labs/session_03.md`](labs/session_03.md)) | ✅ | [`docs/evidence/session03/`](docs/evidence/session03/README.md), [`reports/session03_customer_analytics.md`](reports/session03_customer_analytics.md) |
 | Session 01 – Bài tập MD01-B1 | Thiết kế 7 bảng, setup, reflection | ✅ (tag `session-01-homework`) | [`docs/evidence/README.md`](docs/evidence/README.md) |
 
 ## Cấu trúc repository
@@ -39,7 +39,7 @@ ecommerce-data-platform/
 │       ├── 02_select_aggregate.sql # Lab 2 bước 2-3: SELECT/WHERE/NULL/ORDER BY, GROUP BY/HAVING
 │       ├── 02_exercises_basic.sql  # Lab 2 bước 4: 10 business questions (TODO 1-10)
 │       ├── 02_reconciliation.sql   # Lab 2 bước 5: đối soát kết quả
-│       ├── 03_exercises_advanced.sql # Lab 3: CTE, window, RFM, cohort + đối soát
+│       ├── 03_exercises_advanced.sql # Lab 3: CTE, window, RFM, cohort, daily KPI + đối soát
 │       └── homework/               # Bài tập MD01-B1 (7 bảng)
 ├── data/
 │   ├── seed/                       # Seed chính thức của khóa học (lab_02.zip)
