@@ -11,6 +11,7 @@
 | `student/02_exercises_basic.sql` | **Lab 2 bước 4**: 10 business questions (TODO 1–10 của khóa học), mỗi câu có validate |
 | `student/02_reconciliation.sql` | **Lab 2 bước 5**: đối soát kết quả 10 câu với baseline |
 | `student/03_exercises_advanced.sql` | **Lab 3**: báo cáo CTE, running revenue, DENSE_RANK, RFM, cohort, LAG/LEAD, daily KPI; đối soát ở cuối file |
+| `student/04_data_mart.sql` | **Lab 4**: tạo schema `mart` (5 dimension + `fact_sales`), load/refresh, KPI, 5 nhóm đối soát OLTP ↔ mart |
 | `student/homework/01_create_oltp_7tables.sql` | Bài tập MD01-B1: thiết kế 7 bảng (ID INT + `order_status`) |
 | `student/homework/verify_schema.sql`, `test_constraints.sql` | Kiểm tra cho bản 7 bảng (chạy trên DB riêng, không chạy chung với Lab 1) |
 
@@ -90,6 +91,17 @@ docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/03_
 
 Kỳ vọng: 27 dòng `PASS` ở cuối. Script chỉ tạo `TEMP VIEW`, không thay đổi schema `core`.
 Các lệnh `\echo`, `\set`, `\pset` chỉ chạy được trong psql; nếu dùng DBeaver thì chọn và chạy từng câu SQL.
+
+## Lab 4 (Session 04)
+
+Cần seed đã nạp (`scripts/bootstrap.sh`):
+
+```bash
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/04_data_mart.sql
+```
+
+Kỳ vọng: 14 dòng `PASS` ở cuối. Chạy lại file này để refresh mart; nếu có đối soát FAIL, script trả exit code khác 0.
+`bootstrap.sh` xóa cả schema `mart`, nên sau khi bootstrap phải chạy lại file này.
 
 ### Làm lại từ đầu (xóa sạch dữ liệu)
 

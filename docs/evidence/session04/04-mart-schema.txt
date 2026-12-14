@@ -1,0 +1,32 @@
+               List of relations
+ Schema |        Name        | Type  |  Owner  
+--------+--------------------+-------+---------
+ mart   | dim_customer       | table | de_user
+ mart   | dim_date           | table | de_user
+ mart   | dim_order_status   | table | de_user
+ mart   | dim_payment_method | table | de_user
+ mart   | dim_product        | table | de_user
+ mart   | fact_sales         | table | de_user
+(6 rows)
+
+        conrelid         |                                 pg_get_constraintdef                                  
+-------------------------+---------------------------------------------------------------------------------------
+ mart.dim_date           | PRIMARY KEY (date_key)
+ mart.dim_date           | UNIQUE (full_date)
+ mart.dim_customer       | PRIMARY KEY (customer_sk)
+ mart.dim_customer       | UNIQUE (customer_id)
+ mart.dim_product        | PRIMARY KEY (product_sk)
+ mart.dim_product        | UNIQUE (product_id)
+ mart.dim_payment_method | PRIMARY KEY (payment_method_sk)
+ mart.dim_payment_method | UNIQUE (payment_method)
+ mart.dim_order_status   | PRIMARY KEY (order_status_sk)
+ mart.dim_order_status   | UNIQUE (order_status)
+ mart.fact_sales         | FOREIGN KEY (customer_sk) REFERENCES mart.dim_customer(customer_sk)
+ mart.fact_sales         | FOREIGN KEY (date_key) REFERENCES mart.dim_date(date_key)
+ mart.fact_sales         | FOREIGN KEY (order_status_sk) REFERENCES mart.dim_order_status(order_status_sk)
+ mart.fact_sales         | FOREIGN KEY (payment_method_sk) REFERENCES mart.dim_payment_method(payment_method_sk)
+ mart.fact_sales         | FOREIGN KEY (product_sk) REFERENCES mart.dim_product(product_sk)
+ mart.fact_sales         | PRIMARY KEY (sales_key)
+ mart.fact_sales         | UNIQUE (order_item_id)
+(17 rows)
+

@@ -1,0 +1,76 @@
+// ERD Lab 4 - Sales Data Mart (Star Schema, schema mart)
+// Khớp với sql/student/04_data_mart.sql
+// Xem / export PNG: mở https://dbdiagram.io/d, dán toàn bộ file này.
+
+Project sales_mart {
+  database_type: 'PostgreSQL'
+  Note: 'Lab 4 - Sales Data Mart. Grain: 1 dòng fact_sales = 1 order_item'
+}
+
+Table mart.fact_sales {
+  sales_key bigserial [pk]
+  order_item_id varchar(16) [not null, unique, note: 'grain + khóa cho ON CONFLICT']
+  order_id varchar(12) [not null, note: 'degenerate dimension, COUNT(DISTINCT)']
+  date_key int [not null]
+  customer_sk bigint [not null]
+  product_sk bigint [not null]
+  payment_method_sk bigint [not null]
+  order_status_sk bigint [not null]
+  quantity int [not null, note: '> 0']
+  gross_amount numeric(14,2) [not null, note: 'quantity * unit_price']
+  discount_amount numeric(14,2) [not null]
+  net_amount numeric(14,2) [not null, note: 'gross - discount']
+
+  indexes {
+    order_id
+    date_key
+    customer_sk
+    product_sk
+  }
+}
+
+Table mart.dim_date {
+  date_key int [pk, note: 'YYYYMMDD']
+  full_date date [not null, unique]
+  day_num smallint [not null]
+  month_num smallint [not null]
+  quarter_num smallint [not null]
+  year_num smallint [not null]
+  day_of_week smallint [not null, note: 'ISO: 1 = thứ Hai, 7 = Chủ nhật']
+  is_weekend boolean [not null]
+}
+
+Table mart.dim_customer {
+  customer_sk bigserial [pk]
+  customer_id varchar(12) [not null, unique, note: 'natural key']
+  full_name varchar(150) [not null]
+  city varchar(100)
+  customer_segment varchar(30) [not null]
+  customer_status varchar(20) [not null]
+  Note: 'SCD Type 1'
+}
+
+Table mart.dim_product {
+  product_sk bigserial [pk]
+  product_id varchar(12) [not null, unique, note: 'natural key']
+  product_name varchar(200) [not null]
+  category_id varchar(10) [not null]
+  category_name varchar(100) [not null]
+  Note: 'SCD Type 1, denormalize category'
+}
+
+Table mart.dim_payment_method {
+  payment_method_sk bigserial [pk]
+  payment_method varchar(20) [not null, unique, note: 'unknown = đơn chưa có payment']
+}
+
+Table mart.dim_order_status {
+  order_status_sk bigserial [pk]
+  order_status varchar(20) [not null, unique]
+}
+
+Ref: mart.fact_sales.date_key > mart.dim_date.date_key
+Ref: mart.fact_sales.customer_sk > mart.dim_customer.customer_sk
+Ref: mart.fact_sales.product_sk > mart.dim_product.product_sk
+Ref: mart.fact_sales.payment_method_sk > mart.dim_payment_method.payment_method_sk
+Ref: mart.fact_sales.order_status_sk > mart.dim_order_status.order_status_sk

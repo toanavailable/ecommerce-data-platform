@@ -13,22 +13,25 @@ SOURCES (CSV/JSON/API) -> RAW -> STAGING -> CORE (PostgreSQL OLTP) -> MART -> AN
 | Session 01 – Lab | OLTP 6 bảng theo data contract ([`labs/session_01.md`](labs/session_01.md)) | ✅ | [`docs/evidence/lab01/`](docs/evidence/lab01/README.md) |
 | Session 02 – Lab 2 | Seed chính thức + SELECT/WHERE/NULL + GROUP BY/HAVING + 10 business questions + đối soát ([`labs/session_02.md`](labs/session_02.md)) | ✅ | [`docs/evidence/session02/`](docs/evidence/session02/README.md), [`reports/session02_business_questions.md`](reports/session02_business_questions.md) |
 | Session 03 – Lab 3 | CTE, window functions, running total, LAG/LEAD, RFM, cohort, daily KPI ([`labs/session_03.md`](labs/session_03.md)) | ✅ | [`docs/evidence/session03/`](docs/evidence/session03/README.md), [`reports/session03_customer_analytics.md`](reports/session03_customer_analytics.md) |
+| Session 04 – Lab 4 | Sales Data Mart: star schema, load, KPI, đối soát OLTP ↔ mart ([`labs/session_04.md`](labs/session_04.md)) | ✅ | [`docs/evidence/session04/`](docs/evidence/session04/README.md), [`docs/data_mart_design.md`](docs/data_mart_design.md), [`reports/session04_sales_mart.md`](reports/session04_sales_mart.md) |
 | Session 01 – Bài tập MD01-B1 | Thiết kế 7 bảng, setup, reflection | ✅ (tag `session-01-homework`) | [`docs/evidence/README.md`](docs/evidence/README.md) |
 
 ## Cấu trúc repository
 
 ```
 ecommerce-data-platform/
-├── labs/session_01.md … session_03.md  # Đề lab từng buổi
+├── labs/session_01.md … session_04.md  # Đề lab từng buổi
 ├── HUONG_DAN_GIAO_LAB.md           # Hướng dẫn giao/nộp lab (bản mới nhất)
 ├── scripts/bootstrap.sh            # (khóa học) reset core + chạy 01_create_oltp.sql + nạp seed
 ├── docs/
 │   ├── business_requirements.md    # Requirement, entity, business rule
 │   ├── data_contract.md            # Quy ước ID / TIME / MONEY / STATUS / AUDIT
+│   ├── data_mart_design.md         # Lab 4: process, grain, star schema, quyết định thiết kế
 │   ├── reflection_01.md            # Reflection bài tập 01
-│   └── evidence/                   # Minh chứng (lab01/, session02/, session03/, bài tập 01-*)
+│   └── evidence/                   # Minh chứng (lab01/, session02/ … session04/, bài tập 01-*)
 ├── database/
 │   ├── ecommerce_oltp.dbml         # ERD OLTP (6 bảng, dbdiagram.io)
+│   ├── sales_mart.dbml             # ERD Sales Data Mart (Lab 4)
 │   └── homework/                   # ERD bài tập (7 bảng)
 ├── sql/
 │   ├── README.md                   # Hướng dẫn chạy scripts
@@ -40,11 +43,12 @@ ecommerce-data-platform/
 │       ├── 02_exercises_basic.sql  # Lab 2 bước 4: 10 business questions (TODO 1-10)
 │       ├── 02_reconciliation.sql   # Lab 2 bước 5: đối soát kết quả
 │       ├── 03_exercises_advanced.sql # Lab 3: CTE, window, RFM, cohort, daily KPI + đối soát
+│       ├── 04_data_mart.sql        # Lab 4: DDL + load/refresh mart + KPI + đối soát
 │       └── homework/               # Bài tập MD01-B1 (7 bảng)
 ├── data/
 │   ├── seed/                       # Seed chính thức của khóa học (lab_02.zip)
 │   └── raw/  staging/  reject/
-├── reports/                        # Kết quả + nhận xét Lab 2, Lab 3
+├── reports/                        # Kết quả + nhận xét Lab 2, 3, 4
 ├── src/  metadata/  logs/  tests/
 ├── docker-compose.yml              # postgres:16 (ecommerce-postgres) + mock-api (các buổi sau)
 ├── requirements.txt
@@ -75,6 +79,12 @@ Lab 3 (cần seed đã nạp ở Lab 2):
 
 ```bash
 docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/03_exercises_advanced.sql
+```
+
+Lab 4 (cần seed đã nạp ở Lab 2; chạy lại = refresh mart):
+
+```bash
+docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/04_data_mart.sql
 ```
 
 > Windows Git Bash: thêm `MSYS_NO_PATHCONV=1` trước lệnh. Chi tiết: [sql/README.md](sql/README.md).
