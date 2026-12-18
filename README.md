@@ -14,13 +14,14 @@ SOURCES (CSV/JSON/API) -> RAW -> STAGING -> CORE (PostgreSQL OLTP) -> MART -> AN
 | Session 02 – Lab 2 | Seed chính thức + SELECT/WHERE/NULL + GROUP BY/HAVING + 10 business questions + đối soát ([`labs/session_02.md`](labs/session_02.md)) | ✅ | [`docs/evidence/session02/`](docs/evidence/session02/README.md), [`reports/session02_business_questions.md`](reports/session02_business_questions.md) |
 | Session 03 – Lab 3 | CTE, window functions, running total, LAG/LEAD, RFM, cohort, daily KPI ([`labs/session_03.md`](labs/session_03.md)) | ✅ | [`docs/evidence/session03/`](docs/evidence/session03/README.md), [`reports/session03_customer_analytics.md`](reports/session03_customer_analytics.md) |
 | Session 04 – Lab 4 | Sales Data Mart: star schema, load, KPI, đối soát OLTP ↔ mart ([`labs/session_04.md`](labs/session_04.md)) | ✅ | [`docs/evidence/session04/`](docs/evidence/session04/README.md), [`docs/data_mart_design.md`](docs/data_mart_design.md), [`reports/session04_sales_mart.md`](reports/session04_sales_mart.md) |
+| Session 05 – Lab 5 | Python: đọc CSV/JSON, profiling, normalize, config `.env`, logging ([`labs/session_05.md`](labs/session_05.md)) | ✅ | [`docs/evidence/session05/`](docs/evidence/session05/README.md), [`reports/session05_profile.csv`](reports/session05_profile.csv) |
 | Session 01 – Bài tập MD01-B1 | Thiết kế 7 bảng, setup, reflection | ✅ (tag `session-01-homework`) | [`docs/evidence/README.md`](docs/evidence/README.md) |
 
 ## Cấu trúc repository
 
 ```
 ecommerce-data-platform/
-├── labs/session_01.md … session_04.md  # Đề lab từng buổi
+├── labs/session_01.md … session_05.md  # Đề lab từng buổi
 ├── HUONG_DAN_GIAO_LAB.md           # Hướng dẫn giao/nộp lab (bản mới nhất)
 ├── scripts/bootstrap.sh            # (khóa học) reset core + chạy 01_create_oltp.sql + nạp seed
 ├── docs/
@@ -47,9 +48,19 @@ ecommerce-data-platform/
 │       └── homework/               # Bài tập MD01-B1 (7 bảng)
 ├── data/
 │   ├── seed/                       # Seed chính thức của khóa học (lab_02.zip)
-│   └── raw/  staging/  reject/
-├── reports/                        # Kết quả + nhận xét Lab 2, 3, 4
-├── src/  metadata/  logs/  tests/
+│   ├── incremental/day_2026-07-01/ # Batch file ngày 01/07 (lab_05.zip), chỉ đọc
+│   └── raw/  staging/  reject/     # staging/<dataset>_clean.csv do Lab 5 sinh ra (không commit)
+├── reports/                        # Kết quả + nhận xét Lab 2, 3, 4; profile Lab 5
+├── src/                            # Python pipeline (Buổi 5–8), copy từ starter/src
+│   ├── config.py                   # Lab 5: đọc .env, đường dẫn, không hard-code secret
+│   ├── logger.py                   # Lab 5: log console + logs/pipeline.log
+│   ├── extract_files.py            # Lab 5: đọc CSV/JSON, profile
+│   ├── transform.py                # Lab 5: normalize text/email/enum/numeric/datetime
+│   ├── ingest_files.py             # Lab 5: chạy cả batch -> data/staging + report
+│   └── …                           # api_client, load_postgres, validators… (Buổi 6–8, còn TODO)
+├── starter/src/                    # Code khởi đầu của khóa học (giữ nguyên để đối chiếu)
+├── tests/test_session05.py         # Lab 5: pytest extract/profile/normalize
+├── metadata/  logs/
 ├── docker-compose.yml              # postgres:16 (ecommerce-postgres) + mock-api (các buổi sau)
 ├── requirements.txt
 └── .env.example
@@ -85,6 +96,16 @@ Lab 4 (cần seed đã nạp ở Lab 2; chạy lại = refresh mart):
 
 ```bash
 docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/04_data_mart.sql
+```
+
+Lab 5 (Python, không cần database):
+
+```bash
+python -m venv .venv
+source .venv/Scripts/activate          # Windows Git Bash; PowerShell: .venv\Scripts\Activate.ps1; Linux/macOS: .venv/bin/activate
+pip install -r requirements.txt
+python -m src.ingest_files              # đọc data/incremental/day_2026-07-01 -> data/staging, log ở logs/pipeline.log
+python -m pytest -q                     # 17 test
 ```
 
 > Windows Git Bash: thêm `MSYS_NO_PATHCONV=1` trước lệnh. Chi tiết: [sql/README.md](sql/README.md).

@@ -1,0 +1,19 @@
+2026-12-18T23:44:49+0700 | INFO    | ingest | run 20261218T234449-877f0f start: input=data/incremental/day_2026-07-01
+2026-12-18T23:44:49+0700 | INFO    | extract | read customers_daily.csv: rows=100 columns=10
+2026-12-18T23:44:49+0700 | INFO    | extract | read products_daily.csv: rows=50 columns=9
+2026-12-18T23:44:49+0700 | INFO    | extract | read orders_daily.csv: rows=600 columns=10
+2026-12-18T23:44:49+0700 | INFO    | extract | read order_items_daily.csv: rows=1533 columns=9
+2026-12-18T23:44:49+0700 | INFO    | extract | read payments_daily.json: rows=536 columns=9
+2026-12-18T23:44:49+0700 | INFO    | ingest | customers: rows_in=100 rows_out=100 columns=10 missing=0 duplicate_rows=0 duplicate_keys=0 -> data/staging/customers_clean.csv
+2026-12-18T23:44:49+0700 | INFO    | ingest | products: rows_in=50 rows_out=50 columns=9 missing=0 duplicate_rows=0 duplicate_keys=0 -> data/staging/products_clean.csv
+2026-12-18T23:44:49+0700 | INFO    | ingest | orders: rows_in=600 rows_out=600 columns=10 missing=0 duplicate_rows=0 duplicate_keys=0 -> data/staging/orders_clean.csv
+2026-12-18T23:44:49+0700 | INFO    | ingest | order_items: rows_in=1533 rows_out=1533 columns=9 missing=0 duplicate_rows=0 duplicate_keys=0 -> data/staging/order_items_clean.csv
+2026-12-18T23:44:49+0700 | INFO    | ingest | payments: rows_in=536 rows_out=536 columns=9 missing=0 duplicate_rows=0 duplicate_keys=0 -> data/staging/payments_clean.csv
+2026-12-18T23:44:49+0700 | INFO    | ingest | source files unchanged: 5 file(s), sha256 khớp trước/sau
+2026-12-18T23:44:49+0700 | INFO    | ingest | run 20261218T234449-877f0f done in 0.40s: 5 dataset(s), report=reports/session05_profile.csv
+2026-12-18T23:44:51+0700 | INFO    | extract | read customers_daily.csv: rows=100 columns=10
+2026-12-18T23:44:51+0700 | INFO    | extract | read products_daily.csv: rows=50 columns=9
+2026-12-18T23:44:51+0700 | INFO    | extract | read orders_daily.csv: rows=600 columns=10
+2026-12-18T23:44:51+0700 | INFO    | extract | read order_items_daily.csv: rows=1533 columns=9
+2026-12-18T23:44:51+0700 | INFO    | extract | read payments_daily.json: rows=536 columns=9
+2026-12-18T23:44:51+0700 | INFO    | extract | read payments.json: rows=1 columns=3

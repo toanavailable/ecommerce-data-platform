@@ -1,0 +1,11 @@
+run_id,dataset,stage,rows,columns,missing_total,duplicate_rows,duplicate_keys,parse_failures,missing_by_column
+20261218T234449-877f0f,customers,raw,100,10,0,0,0,0,-
+20261218T234449-877f0f,customers,staging,100,10,0,0,0,0,-
+20261218T234449-877f0f,products,raw,50,9,0,0,0,0,-
+20261218T234449-877f0f,products,staging,50,9,0,0,0,0,-
+20261218T234449-877f0f,orders,raw,600,10,0,0,0,0,-
+20261218T234449-877f0f,orders,staging,600,10,0,0,0,0,-
+20261218T234449-877f0f,order_items,raw,1533,9,0,0,0,0,-
+20261218T234449-877f0f,order_items,staging,1533,9,0,0,0,0,-
+20261218T234449-877f0f,payments,raw,536,9,0,0,0,0,-
+20261218T234449-877f0f,payments,staging,536,9,0,0,0,0,-

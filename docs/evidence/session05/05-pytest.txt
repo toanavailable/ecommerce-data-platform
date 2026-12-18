@@ -1,0 +1,26 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\Lenovo\Downloads\02_Du_an\Chapter_1_data_foundation\session-01-submission\ecommerce-data-platform\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Lenovo\Downloads\02_Du_an\Chapter_1_data_foundation\session-01-submission\ecommerce-data-platform
+plugins: anyio-4.16.0
+collecting ... collected 17 items
+
+tests/test_session05.py::test_read_all_five_datasets PASSED              [  5%]
+tests/test_session05.py::test_profile_matches_clean_batch[customers] PASSED [ 11%]
+tests/test_session05.py::test_profile_matches_clean_batch[products] PASSED [ 17%]
+tests/test_session05.py::test_profile_matches_clean_batch[orders] PASSED [ 23%]
+tests/test_session05.py::test_profile_matches_clean_batch[order_items] PASSED [ 29%]
+tests/test_session05.py::test_profile_matches_clean_batch[payments] PASSED [ 35%]
+tests/test_session05.py::test_csv_keeps_leading_zero PASSED              [ 41%]
+tests/test_session05.py::test_json_values_read_as_text PASSED            [ 47%]
+tests/test_session05.py::test_missing_file_and_bad_type PASSED           [ 52%]
+tests/test_session05.py::test_folder_missing_dataset PASSED              [ 58%]
+tests/test_session05.py::test_profile_counts_missing_and_duplicates PASSED [ 64%]
+tests/test_session05.py::test_normalize_does_not_modify_input PASSED     [ 70%]
+tests/test_session05.py::test_normalize_columns_text_enums PASSED        [ 76%]
+tests/test_session05.py::test_normalize_numeric_and_parse_failures PASSED [ 82%]
+tests/test_session05.py::test_normalize_datetime_timezone PASSED         [ 88%]
+tests/test_session05.py::test_batch_normalize_no_parse_failures PASSED   [ 94%]
+tests/test_session05.py::test_json_nested_and_wrapped PASSED             [100%]
+
+============================= 17 passed in 0.97s ==============================

@@ -1,0 +1,20 @@
+== data/staging/customers_clean.csv
+customer_id,full_name,email,phone,city,customer_segment,status,source_system,created_at,updated_at
+CUS000001,Glenda Crosby,user0001@example.com,0955750088,Can Tho,Gold,active,daily_file,2025-11-05T08:02:00+0000,2026-07-01T01:01:00+0000
+CUS000002,Andrea Bernard,user0002@example.com,0918497333,Can Tho,Silver,active,daily_file,2025-01-15T01:34:00+0000,2026-07-01T01:02:00+0000
+== data/staging/order_items_clean.csv
+order_item_id,order_id,product_id,quantity,unit_price,discount_amount,source_system,created_at,updated_at
+ITM00012718,ORD005001,PRD000343,1,6980000.00,0.00,ecommerce_api,2026-07-01T11:57:00+0000,2026-07-01T11:57:00+0000
+ITM00012719,ORD005001,PRD000462,1,5460000.00,0.00,ecommerce_api,2026-07-01T11:57:00+0000,2026-07-01T11:57:00+0000
+== data/staging/orders_clean.csv
+order_id,customer_id,order_date,status,shipping_city,channel,order_total,source_system,created_at,updated_at
+ORD005001,CUS000834,2026-07-01T11:57:00+0000,completed,Bac Ninh,mobile_app,19156500.00,ecommerce_api,2026-07-01T11:57:00+0000,2026-07-01T13:41:00+0000
+ORD005002,CUS000635,2026-07-01T13:47:00+0000,pending,Vinh,web,7092000.00,ecommerce_api,2026-07-01T13:47:00+0000,2026-07-01T14:22:00+0000
+== data/staging/payments_clean.csv
+payment_id,order_id,payment_date,payment_method,payment_status,amount,source_system,created_at,updated_at
+PAY004518,ORD005001,2026-07-01T16:35:00+0000,bank_transfer,success,19156500.00,ecommerce_api,2026-07-01T16:35:00+0000,2026-07-01T16:35:00+0000
+PAY004519,ORD005002,2026-07-01T15:14:00+0000,card,failed,7092000.00,ecommerce_api,2026-07-01T15:14:00+0000,2026-07-01T15:14:00+0000
+== data/staging/products_clean.csv
+product_id,category_id,product_name,unit_price,cost_price,status,source_system,created_at,updated_at
+PRD000001,CAT018,Product 001 Note,1039500.00,700000.00,active,daily_file,2025-09-17T01:00:00+0000,2026-07-01T01:01:00+0000
+PRD000002,CAT013,Product 002 Far,178500.00,111000.00,active,daily_file,2025-08-23T01:00:00+0000,2026-07-01T01:02:00+0000
