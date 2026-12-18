@@ -100,7 +100,7 @@ Cần seed đã nạp (`scripts/bootstrap.sh`):
 docker compose exec -T postgres psql -U de_user -d ecommerce -f /sql/student/04_data_mart.sql
 ```
 
-Kỳ vọng: 14 dòng `PASS` ở cuối. Chạy lại file này để refresh mart; nếu có đối soát FAIL, script trả exit code khác 0.
+Kỳ vọng: 15 dòng `PASS` ở cuối. Chạy lại file này để refresh mart; nếu có đối soát FAIL, script trả exit code khác 0.
 `bootstrap.sh` xóa cả schema `mart`, nên sau khi bootstrap phải chạy lại file này.
 
 ### Làm lại từ đầu (xóa sạch dữ liệu)

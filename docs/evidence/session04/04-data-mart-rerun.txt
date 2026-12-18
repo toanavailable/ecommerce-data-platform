@@ -1,29 +1,30 @@
 Null display is "-".
-psql:/sql/student/04_data_mart.sql:29: NOTICE:  schema "mart" already exists, skipping
 SET
 CREATE SCHEMA
-psql:/sql/student/04_data_mart.sql:40: NOTICE:  relation "dim_date" already exists, skipping
+psql:/sql/student/04_data_mart.sql:30: NOTICE:  schema "mart" already exists, skipping
 CREATE TABLE
+psql:/sql/student/04_data_mart.sql:41: NOTICE:  relation "dim_date" already exists, skipping
 CREATE TABLE
-psql:/sql/student/04_data_mart.sql:50: NOTICE:  relation "dim_customer" already exists, skipping
-psql:/sql/student/04_data_mart.sql:59: NOTICE:  relation "dim_product" already exists, skipping
+psql:/sql/student/04_data_mart.sql:51: NOTICE:  relation "dim_customer" already exists, skipping
 CREATE TABLE
+psql:/sql/student/04_data_mart.sql:60: NOTICE:  relation "dim_product" already exists, skipping
 CREATE TABLE
-psql:/sql/student/04_data_mart.sql:64: NOTICE:  relation "dim_payment_method" already exists, skipping
+psql:/sql/student/04_data_mart.sql:65: NOTICE:  relation "dim_payment_method" already exists, skipping
+psql:/sql/student/04_data_mart.sql:70: NOTICE:  relation "dim_order_status" already exists, skipping
 CREATE TABLE
-psql:/sql/student/04_data_mart.sql:69: NOTICE:  relation "dim_order_status" already exists, skipping
-psql:/sql/student/04_data_mart.sql:87: NOTICE:  relation "fact_sales" already exists, skipping
+DO
 CREATE TABLE
-psql:/sql/student/04_data_mart.sql:89: NOTICE:  relation "idx_fact_sales_order_id" already exists, skipping
+psql:/sql/student/04_data_mart.sql:103: NOTICE:  relation "fact_sales" already exists, skipping
 CREATE INDEX
+psql:/sql/student/04_data_mart.sql:105: NOTICE:  relation "idx_fact_sales_order_id" already exists, skipping
 CREATE INDEX
-psql:/sql/student/04_data_mart.sql:90: NOTICE:  relation "idx_fact_sales_date_key" already exists, skipping
+psql:/sql/student/04_data_mart.sql:106: NOTICE:  relation "idx_fact_sales_date_key" already exists, skipping
 CREATE INDEX
-psql:/sql/student/04_data_mart.sql:91: NOTICE:  relation "idx_fact_sales_customer_sk" already exists, skipping
+psql:/sql/student/04_data_mart.sql:107: NOTICE:  relation "idx_fact_sales_customer_sk" already exists, skipping
 CREATE INDEX
 
 === B. LOAD (số dòng INSERT = dòng mới + dòng có thay đổi)
-psql:/sql/student/04_data_mart.sql:92: NOTICE:  relation "idx_fact_sales_product_sk" already exists, skipping
+psql:/sql/student/04_data_mart.sql:108: NOTICE:  relation "idx_fact_sales_product_sk" already exists, skipping
 BEGIN
 --- 1. dim_date (sinh lịch 2025-2027, không phụ thuộc source)
 INSERT 0 0
@@ -111,13 +112,14 @@ ANALYZE
  pending      |    147 |  1835276500.00
 (5 rows)
 
-psql:DROP TABLE
-/sql/student/04_data_mart.sql:266: NOTICE:  schema "pg_temp" does not exist, skipping
+psql:/sql/student/04_data_mart.sql:283: NOTICE:  schema "pg_temp" does not exist, skipping
+DROP TABLE
 CREATE TABLE
 INSERT 0 4
 INSERT 0 1
 INSERT 0 1
 INSERT 0 4
+INSERT 0 1
 INSERT 0 1
 
 === D4. Revenue và orders completed theo tháng: OLTP so với mart
@@ -148,11 +150,11 @@ INSERT 0 1
 === Sample 5 order ngẫu nhiên: order_total (OLTP) so với SUM(net_amount) (mart)
  order_id  |  status   | order_total | items |  mart_net   | diff 
 -----------+-----------+-------------+-------+-------------+------
- ORD000278 | completed | 34979000.00 |     5 | 34979000.00 | 0.00
- ORD000822 | cancelled | 28350000.00 |     4 | 28350000.00 | 0.00
- ORD001302 | completed |  5033000.00 |     3 |  5033000.00 | 0.00
- ORD002597 | completed | 14631000.00 |     4 | 14631000.00 | 0.00
- ORD003924 | shipped   |  4674000.00 |     1 |  4674000.00 | 0.00
+ ORD004081 | completed |  4400000.00 |     1 |  4400000.00 | 0.00
+ ORD004554 | completed |  6823000.00 |     3 |  6823000.00 | 0.00
+ ORD004690 | shipped   |  7898500.00 |     2 |  7898500.00 | 0.00
+ ORD004701 | completed |  8631000.00 |     2 |  8631000.00 | 0.00
+ ORD004968 | completed | 26684500.00 |     5 | 26684500.00 | 0.00
 (5 rows)
 
 
@@ -169,11 +171,12 @@ INSERT 0 1
  3. SUM gross                                         | 65562040000.00 | 65562040000.00 | PASS
  3. SUM discount                                      |  3855608000.00 |  3855608000.00 | PASS
  3. SUM net                                           | 61706432000.00 | 61706432000.00 | PASS
+ 3. Item lệch quantity/unit_price/discount/net        |              0 |              0 | PASS
  3. Số order lệch order_total và SUM(net_amount)      |              0 |              0 | PASS
  4. Revenue completed toàn kỳ                         | 48077944000.00 | 48077944000.00 | PASS
  4. Số tháng lệch revenue hoặc orders                 |              0 |              0 | PASS
  5. Số category lệch hạng hoặc revenue                |              0 |              0 | PASS
-(14 rows)
+(15 rows)
 
 DO
 exit=0

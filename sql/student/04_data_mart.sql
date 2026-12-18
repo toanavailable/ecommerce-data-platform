@@ -18,6 +18,7 @@ SET timezone = 'Asia/Ho_Chi_Minh';   -- date_key tính theo ngày giờ VN, gi�
 --   Grain   : 1 dòng fact_sales = 1 core.order_items
 --   Dims    : date (ngày đặt hàng), customer, product, payment_method, order_status
 --   Facts   : quantity, gross_amount, discount_amount, net_amount  (đều cộng dồn được)
+--             + unit_price: giá tại lúc mua, KHÔNG cộng dồn (dùng AVG hoặc SUM(gross)/SUM(quantity))
 --   Order có N item -> N dòng fact, nên số đơn phải dùng COUNT(DISTINCT order_id).
 --   Fact giữ MỌI trạng thái đơn; Revenue = SUM(net_amount) của đơn 'completed'.
 -- =====================================================================
@@ -70,6 +71,19 @@ CREATE TABLE IF NOT EXISTS mart.dim_order_status (
 
 -- TODO: Tạo fact_sales
 -- Mọi khóa dimension đều NOT NULL: thiếu dimension thì load báo lỗi, không âm thầm mất dòng.
+-- Mart tạo từ bản cũ (chưa có unit_price): fact dựng lại được hoàn toàn từ core,
+-- nên xóa bảng để CREATE bên dưới tạo lại theo cấu trúc mới; dimension giữ nguyên.
+DO $$
+BEGIN
+    IF to_regclass('mart.fact_sales') IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'mart' AND table_name = 'fact_sales' AND column_name = 'unit_price')
+    THEN
+        RAISE NOTICE 'mart.fact_sales thiếu cột unit_price: xóa để tạo lại';
+        DROP TABLE mart.fact_sales;
+    END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS mart.fact_sales (
     sales_key          BIGSERIAL     PRIMARY KEY,
     order_item_id      VARCHAR(16)   NOT NULL UNIQUE, -- giữ đúng grain + làm khóa cho ON CONFLICT
@@ -80,10 +94,12 @@ CREATE TABLE IF NOT EXISTS mart.fact_sales (
     payment_method_sk  BIGINT        NOT NULL REFERENCES mart.dim_payment_method (payment_method_sk),
     order_status_sk    BIGINT        NOT NULL REFERENCES mart.dim_order_status (order_status_sk),
     quantity           INT           NOT NULL CHECK (quantity > 0),
+    unit_price         NUMERIC(14,2) NOT NULL CHECK (unit_price >= 0),  -- giá tại lúc mua (order_items), không cộng dồn
     gross_amount       NUMERIC(14,2) NOT NULL CHECK (gross_amount >= 0),
     discount_amount    NUMERIC(14,2) NOT NULL CHECK (discount_amount >= 0),
     net_amount         NUMERIC(14,2) NOT NULL,
-    CONSTRAINT ck_fact_sales_net CHECK (net_amount = gross_amount - discount_amount)
+    CONSTRAINT ck_fact_sales_gross CHECK (gross_amount = quantity * unit_price),
+    CONSTRAINT ck_fact_sales_net   CHECK (net_amount = gross_amount - discount_amount)
 );
 
 CREATE INDEX IF NOT EXISTS idx_fact_sales_order_id          ON mart.fact_sales (order_id);
@@ -155,10 +171,11 @@ WITH latest_payment AS (            -- 1 dòng / order: payment gần nhất, đ
 )
 INSERT INTO mart.fact_sales AS t
        (order_item_id, order_id, date_key, customer_sk, product_sk, payment_method_sk, order_status_sk,
-        quantity, gross_amount, discount_amount, net_amount)
+        quantity, unit_price, gross_amount, discount_amount, net_amount)
 SELECT oi.order_item_id, oi.order_id,
        dd.date_key, dc.customer_sk, dp.product_sk, dpm.payment_method_sk, dos.order_status_sk,
        oi.quantity,
+       oi.unit_price,
        oi.quantity * oi.unit_price,
        oi.discount_amount,
        oi.quantity * oi.unit_price - oi.discount_amount
@@ -175,15 +192,15 @@ ORDER BY oi.order_item_id
 ON CONFLICT (order_item_id) DO UPDATE
 SET order_id = EXCLUDED.order_id, date_key = EXCLUDED.date_key, customer_sk = EXCLUDED.customer_sk,
     product_sk = EXCLUDED.product_sk, payment_method_sk = EXCLUDED.payment_method_sk,
-    order_status_sk = EXCLUDED.order_status_sk, quantity = EXCLUDED.quantity,
+    order_status_sk = EXCLUDED.order_status_sk, quantity = EXCLUDED.quantity, unit_price = EXCLUDED.unit_price,
     gross_amount = EXCLUDED.gross_amount, discount_amount = EXCLUDED.discount_amount,
     net_amount = EXCLUDED.net_amount
 WHERE (t.order_id, t.date_key, t.customer_sk, t.product_sk, t.payment_method_sk, t.order_status_sk,
-       t.quantity, t.gross_amount, t.discount_amount, t.net_amount)
+       t.quantity, t.unit_price, t.gross_amount, t.discount_amount, t.net_amount)
       IS DISTINCT FROM
       (EXCLUDED.order_id, EXCLUDED.date_key, EXCLUDED.customer_sk, EXCLUDED.product_sk,
        EXCLUDED.payment_method_sk, EXCLUDED.order_status_sk,
-       EXCLUDED.quantity, EXCLUDED.gross_amount, EXCLUDED.discount_amount, EXCLUDED.net_amount);
+       EXCLUDED.quantity, EXCLUDED.unit_price, EXCLUDED.gross_amount, EXCLUDED.discount_amount, EXCLUDED.net_amount);
 
 COMMIT;
 ANALYZE mart.dim_date, mart.dim_customer, mart.dim_product, mart.dim_payment_method, mart.dim_order_status, mart.fact_sales;
@@ -321,6 +338,14 @@ CROSS JOIN
 CROSS JOIN LATERAL (VALUES
     ('3. SUM quantity', a.qty, b.qty), ('3. SUM gross', a.gross, b.gross),
     ('3. SUM discount', a.discount, b.discount), ('3. SUM net', a.net, b.net)) AS v (check_name, oltp, mart);
+
+-- So từng dòng: SUM khớp vẫn có thể che lệch bù trừ giữa các item
+INSERT INTO recon (check_name, oltp, mart)
+SELECT '3. Item lệch quantity/unit_price/discount/net', 0, COUNT(*)
+FROM core.order_items oi
+JOIN mart.fact_sales f USING (order_item_id)
+WHERE (oi.quantity, oi.unit_price, oi.discount_amount, oi.quantity * oi.unit_price - oi.discount_amount)
+      IS DISTINCT FROM (f.quantity, f.unit_price, f.discount_amount, f.net_amount);
 
 -- OLTP tính từ orders.order_total (grain order), mart tính từ item: hai đường tính độc lập
 INSERT INTO recon (check_name, oltp, mart)

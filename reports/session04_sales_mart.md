@@ -58,13 +58,14 @@ thay vì bị loại, nếu không tổng doanh thu của mart sẽ thấp hơn 
 
 ## Đối soát OLTP ↔ mart
 
-5 nhóm đối soát, 14 phép kiểm tra, sai lệch cho phép = 0: **14/14 PASS**.
+5 nhóm đối soát, 15 phép kiểm tra, sai lệch cho phép = 0: **15/15 PASS**.
 
 | Nhóm | Nội dung | OLTP | Mart |
 |---|---|---:|---:|
 | 1. Số lượng | Item / order / customer / product | 12,717 / 5,000 / 994 / 500 | bằng nhau |
 | 2. Khóa dimension | Thiếu khóa, trỏ sai dòng nguồn | 0 | 0 |
 | 3. Giá trị | Net của mọi đơn | 61,706,432,000 | 61,706,432,000 |
+| 3. Giá trị | Item lệch quantity / unit_price / discount / net | 0 | 0 |
 | 4. Theo tháng | Revenue completed | 48,077,944,000 | 48,077,944,000 |
 | 5. Category | Số category lệch hạng hoặc revenue | 0 | 0 |
 
@@ -77,7 +78,9 @@ Nhóm 3 và 4 lấy phía OLTP từ `orders.order_total`, phía mart từ từng
 | Tình huống | Kết quả |
 |---|---|
 | Chạy lại khi nguồn không đổi | 0 dòng bị ghi, fact giữ nguyên |
-| Đổi city, tên category, trạng thái đơn; thêm payment mới; xóa 1 item | Mart cập nhật đúng, 14/14 PASS |
+| Đổi city, tên category, trạng thái đơn; thêm payment mới; xóa 1 item | Mart cập nhật đúng, 14/14 PASS (trước khi thêm `unit_price`) |
 | Đơn có ngày ngoài `dim_date` | Load dừng với lỗi, fact giữ nguyên |
 | `order_total` ở nguồn sai 1 đồng | 3 phép kiểm tra FAIL, exit code khác 0 |
 | Sửa `product_sk` của 1 dòng fact | Đối soát nhóm 2 phát hiện, FAIL |
+| Tăng `unit_price` của 1 item ở nguồn (kèm `order_total`) | Dòng fact cập nhật giá và gross mới, 15/15 PASS |
+| Mart cũ chưa có cột `unit_price` | Script xóa và tạo lại `fact_sales`, dimension giữ nguyên, 15/15 PASS |

@@ -10,7 +10,7 @@
 | Process | Sales: một sản phẩm xuất hiện trong một đơn hàng |
 | Grain | **1 dòng `fact_sales` = 1 `order_item`** |
 | Dimensions | Ngày đặt hàng, customer, product (kèm category), payment method, order status |
-| Facts | `quantity`, `gross_amount`, `discount_amount`, `net_amount` |
+| Facts | `quantity`, `gross_amount`, `discount_amount`, `net_amount` (cộng dồn được); `unit_price` (không cộng dồn) |
 
 Một đơn có 3 item sẽ có 3 dòng fact, nên số đơn phải tính bằng `COUNT(DISTINCT order_id)`.
 
@@ -34,6 +34,7 @@ erDiagram
         bigint payment_method_sk FK
         bigint order_status_sk FK
         int quantity
+        numeric unit_price
         numeric gross_amount
         numeric discount_amount
         numeric net_amount
@@ -77,8 +78,8 @@ erDiagram
 
 | Cột | Nguồn |
 |---|---|
-| `order_item_id`, `order_id`, `quantity`, `discount_amount` | `core.order_items` |
-| `gross_amount` | `quantity * unit_price` (giá tại lúc mua, không phải giá hiện tại của product) |
+| `order_item_id`, `order_id`, `quantity`, `unit_price`, `discount_amount` | `core.order_items` (`unit_price` là giá tại lúc mua, không phải giá hiện tại của product) |
+| `gross_amount` | `quantity * unit_price` |
 | `net_amount` | `gross_amount - discount_amount` |
 | `date_key` | `core.orders.order_date`, lấy ngày theo giờ Việt Nam |
 | `customer_sk`, `order_status_sk` | `core.orders` → dimension |
@@ -101,6 +102,7 @@ Fact giữ mọi trạng thái đơn, nên truy vấn revenue **phải lọc** `
 - **SCD Type 1:** mart chỉ giữ trạng thái hiện tại. Khách đổi thành phố thì doanh thu cũ cũng tính cho thành phố mới.
 - **Không đưa email, phone vào mart** vì không cần cho phân tích.
 - **`payment_method` không cho biết đã thu tiền hay chưa.** Trạng thái thanh toán nằm ở `core.payments`.
+- **Có lưu `unit_price` trong fact** để xem giá bán từng dòng mà không phải quay lại OLTP. Đây là fact không cộng dồn: giá trung bình phải tính `SUM(gross_amount) / SUM(quantity)`, không `SUM(unit_price)`. CHECK `gross_amount = quantity * unit_price` giữ các cột nhất quán.
 - **`dim_date` có lịch 2025–2027.** Đơn ngoài khoảng này làm load dừng; khi đó cần nới khoảng ngày trong script.
 
 ## 6. Refresh

@@ -17,6 +17,7 @@ Table mart.fact_sales {
   payment_method_sk bigint [not null]
   order_status_sk bigint [not null]
   quantity int [not null, note: '> 0']
+  unit_price numeric(14,2) [not null, note: 'giá tại lúc mua (order_items), không cộng dồn']
   gross_amount numeric(14,2) [not null, note: 'quantity * unit_price']
   discount_amount numeric(14,2) [not null]
   net_amount numeric(14,2) [not null, note: 'gross - discount']

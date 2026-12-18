@@ -6,6 +6,7 @@ CREATE TABLE
 CREATE TABLE
 CREATE TABLE
 CREATE TABLE
+DO
 CREATE TABLE
 CREATE INDEX
 CREATE INDEX
@@ -100,13 +101,14 @@ ANALYZE
  pending      |    147 |  1835276500.00
 (5 rows)
 
-psql:/sql/student/04_data_mart.sql:266: NOTICE:  schema "pg_temp" does not exist, skipping
 DROP TABLE
+psql:/sql/student/04_data_mart.sql:283: NOTICE:  schema "pg_temp" does not exist, skipping
 CREATE TABLE
 INSERT 0 4
 INSERT 0 1
 INSERT 0 1
 INSERT 0 4
+INSERT 0 1
 INSERT 0 1
 
 === D4. Revenue và orders completed theo tháng: OLTP so với mart
@@ -137,11 +139,11 @@ INSERT 0 1
 === Sample 5 order ngẫu nhiên: order_total (OLTP) so với SUM(net_amount) (mart)
  order_id  |  status   | order_total | items |  mart_net   | diff 
 -----------+-----------+-------------+-------+-------------+------
- ORD000121 | completed |  9861000.00 |     2 |  9861000.00 | 0.00
- ORD000465 | completed | 11619000.00 |     2 | 11619000.00 | 0.00
- ORD001844 | completed | 14640000.00 |     1 | 14640000.00 | 0.00
- ORD001871 | completed |  7640000.00 |     1 |  7640000.00 | 0.00
- ORD004608 | completed | 22371500.00 |     3 | 22371500.00 | 0.00
+ ORD001868 | completed |  8018000.00 |     2 |  8018000.00 | 0.00
+ ORD002281 | completed | 13054000.00 |     2 | 13054000.00 | 0.00
+ ORD004071 | confirmed |  7512500.00 |     2 |  7512500.00 | 0.00
+ ORD004074 | completed | 19725500.00 |     5 | 19725500.00 | 0.00
+ ORD004199 | completed |  8762500.00 |     2 |  8762500.00 | 0.00
 (5 rows)
 
 
@@ -158,11 +160,12 @@ INSERT 0 1
  3. SUM gross                                         | 65562040000.00 | 65562040000.00 | PASS
  3. SUM discount                                      |  3855608000.00 |  3855608000.00 | PASS
  3. SUM net                                           | 61706432000.00 | 61706432000.00 | PASS
+ 3. Item lệch quantity/unit_price/discount/net        |              0 |              0 | PASS
  3. Số order lệch order_total và SUM(net_amount)      |              0 |              0 | PASS
  4. Revenue completed toàn kỳ                         | 48077944000.00 | 48077944000.00 | PASS
  4. Số tháng lệch revenue hoặc orders                 |              0 |              0 | PASS
  5. Số category lệch hạng hoặc revenue                |              0 |              0 | PASS
-(14 rows)
+(15 rows)
 
 DO
 exit=0
