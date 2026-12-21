@@ -62,6 +62,7 @@ def test_profile_counts_missing_and_duplicates():
     assert prof['rows'] == 4
     assert prof['missing'] == {'id': 1, 'v': 2}
     assert prof['duplicate_rows'] == 1
+    assert prof['duplicates'] == 1          # key giống đáp án
     assert prof['duplicate_keys'] == 1
 
 

@@ -8,7 +8,7 @@ Lệnh: `python -m src.ingest_files` (batch `data/incremental/day_2026-07-01`), 
 | Bước trong lab | Code | Minh chứng |
 |---|---|---|
 | 1. Đọc CSV/JSON | `src/extract_files.py`: `read_dataset()`, `read_folder()` | [`05-ingest-run.txt`](05-ingest-run.txt): 5 dòng `read ...` |
-| 2. Profiling | `profile()`: rows, columns, missing theo cột, duplicate rows, duplicate key | [`reports/session05_profile.csv`](../../../reports/session05_profile.csv), bảng cuối của [`05-ingest-run.txt`](05-ingest-run.txt) |
+| 2. Profiling | `profile()`: rows, columns, missing theo cột, duplicate rows (thêm key `duplicates` giống đáp án), duplicate key | [`reports/session05_profile.csv`](../../../reports/session05_profile.csv), bảng cuối của [`05-ingest-run.txt`](05-ingest-run.txt) |
 | 3. Normalize | `src/transform.py`: `normalize()`, `parse_failures()` | [`05-staging-sample.txt`](05-staging-sample.txt), test normalize trong [`05-pytest.txt`](05-pytest.txt) |
 | 4. Config | `src/config.py`: đọc `.env` ở gốc repo, mật khẩu và API key không có giá trị mặc định, ẩn khỏi `repr` | — |
 | 5. Logging & exception | `src/logger.py`; `src/ingest_files.py` bắt lỗi, log kèm ngữ cảnh, exit code 1 | [`05-pipeline.log`](05-pipeline.log) (bản sao `logs/pipeline.log`) |

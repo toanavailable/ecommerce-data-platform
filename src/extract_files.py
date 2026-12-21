@@ -95,6 +95,7 @@ def profile(df: pd.DataFrame, key: str | None = None) -> dict:
         'missing_total': int(sum(missing.values())),
         'duplicate_rows': int(df.duplicated().sum()),
     }
+    result['duplicates'] = result['duplicate_rows']   # cùng tên key với đáp án / code tham chiếu Buổi 6-8
     if key is not None:
         result['duplicate_keys'] = int(df[key].dropna().duplicated().sum()) if key in df.columns else None
     return result

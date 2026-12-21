@@ -23,4 +23,4 @@ tests/test_session05.py::test_normalize_datetime_timezone PASSED         [ 88%]
 tests/test_session05.py::test_batch_normalize_no_parse_failures PASSED   [ 94%]
 tests/test_session05.py::test_json_nested_and_wrapped PASSED             [100%]
 
-============================= 17 passed in 0.97s ==============================
+============================= 17 passed in 7.99s ==============================
