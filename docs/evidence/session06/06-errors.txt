@@ -1,0 +1,12 @@
+$ MOCK_API_KEY=wrong python -m src.ingest_api
+2026-12-22T14:02:25+0700 | INFO    | ingest_api | run 20261222T140225-8c9590 start: mode=full page_size=100
+2026-12-22T14:02:25+0700 | ERROR   | ingest_api | API error: customers {'page': 1, 'page_size': 100}: HTTP 401 {"detail":"Invalid API key"}
+exit=1
+
+$ MOCK_API_URL=http://localhost:8001 python -m src.ingest_api --no-load   (API không chạy)
+2026-12-22T14:02:26+0700 | INFO    | ingest_api | run 20261222T140226-304d4b start: mode=full page_size=100
+2026-12-22T14:02:30+0700 | WARNING | api | customers page=1 lỗi tạm thời (ConnectionError), retry 1/3 sau 0.5s
+2026-12-22T14:02:35+0700 | WARNING | api | customers page=1 lỗi tạm thời (ConnectionError), retry 2/3 sau 1.0s
+2026-12-22T14:02:40+0700 | WARNING | api | customers page=1 lỗi tạm thời (ConnectionError), retry 3/3 sau 2.0s
+2026-12-22T14:02:46+0700 | ERROR   | ingest_api | API error: customers {'page': 1, 'page_size': 100}: hết 3 lần retry (HTTPConnectionPool(host='localhost', port=8001): Max retries exceeded with url: /customers?page=1&page_size=100 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8001): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it")))
+exit=1

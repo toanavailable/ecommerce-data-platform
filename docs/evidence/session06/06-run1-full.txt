@@ -1,0 +1,20 @@
+2026-12-22T14:02:14+0700 | INFO    | ingest_api | run 20261222T140214-eb295b start: mode=full page_size=100
+2026-12-22T14:02:14+0700 | INFO    | ingest_api | RAW customers: pages=1 records=100 updated_after=None -> data/raw/20261222T140214-eb295b/customers
+2026-12-22T14:02:14+0700 | INFO    | ingest_api | RAW products: pages=1 records=50 updated_after=None -> data/raw/20261222T140214-eb295b/products
+2026-12-22T14:02:14+0700 | INFO    | ingest_api | RAW orders: pages=6 records=600 updated_after=None -> data/raw/20261222T140214-eb295b/orders
+2026-12-22T14:02:14+0700 | INFO    | ingest_api | RAW order-items: pages=16 records=1533 updated_after=None -> data/raw/20261222T140214-eb295b/order-items
+2026-12-22T14:02:14+0700 | INFO    | ingest_api | RAW payments: pages=6 records=536 updated_after=None -> data/raw/20261222T140214-eb295b/payments
+2026-12-22T14:02:15+0700 | INFO    | load | upsert core.customers: in=100 inserted=50 updated=50 unchanged=0
+2026-12-22T14:02:15+0700 | INFO    | load | upsert core.products: in=50 inserted=20 updated=30 unchanged=0
+2026-12-22T14:02:15+0700 | INFO    | load | upsert core.orders: in=600 inserted=600 updated=0 unchanged=0
+2026-12-22T14:02:15+0700 | INFO    | load | upsert core.order_items: in=1533 inserted=1533 updated=0 unchanged=0
+2026-12-22T14:02:15+0700 | INFO    | load | upsert core.payments: in=536 inserted=536 updated=0 unchanged=0
+2026-12-22T14:02:15+0700 | INFO    | ingest_api | checkpoint saved: metadata/pipeline_state.json
+2026-12-22T14:02:15+0700 | INFO    | ingest_api | run 20261222T140214-eb295b done in 1.46s
+    dataset  rows_in  inserted  updated  unchanged  core_before  core_after
+  customers      100        50       50          0         1000        1050
+   products       50        20       30          0          500         520
+     orders      600       600        0          0         5000        5600
+order_items     1533      1533        0          0        12717       14250
+   payments      536       536        0          0         4517        5053
+exit=0

@@ -1,0 +1,14 @@
+2026-12-22T14:02:20+0700 | INFO    | ingest_api | run 20261222T140220-4036b9-replay: replay RAW 20261222T140214-eb295b (không gọi API)
+2026-12-22T14:02:21+0700 | INFO    | load | upsert core.customers: in=100 inserted=0 updated=0 unchanged=100
+2026-12-22T14:02:21+0700 | INFO    | load | upsert core.products: in=50 inserted=0 updated=0 unchanged=50
+2026-12-22T14:02:21+0700 | INFO    | load | upsert core.orders: in=600 inserted=0 updated=0 unchanged=600
+2026-12-22T14:02:21+0700 | INFO    | load | upsert core.order_items: in=1533 inserted=0 updated=0 unchanged=1533
+2026-12-22T14:02:21+0700 | INFO    | load | upsert core.payments: in=536 inserted=0 updated=0 unchanged=536
+2026-12-22T14:02:21+0700 | INFO    | ingest_api | run 20261222T140220-4036b9-replay done in 0.70s
+    dataset  rows_in  inserted  updated  unchanged  core_before  core_after
+  customers      100         0        0        100         1050        1050
+   products       50         0        0         50          520         520
+     orders      600         0        0        600         5600        5600
+order_items     1533         0        0       1533        14250       14250
+   payments      536         0        0        536         5053        5053
+exit=0

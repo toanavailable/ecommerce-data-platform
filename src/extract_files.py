@@ -36,6 +36,12 @@ def _to_text(value):
     return str(value)
 
 
+def records_to_frame(records: list) -> pd.DataFrame:
+    """List record JSON (file hoặc API) -> DataFrame chuỗi, cùng dạng với CSV để normalize() xử lý giống nhau."""
+    df = pd.json_normalize(records) if records else pd.DataFrame()   # JSON lồng nhau -> cột a.b
+    return df.astype(object).map(_to_text)
+
+
 def _read_json_records(path: Path) -> list:
     try:
         data = json.loads(path.read_text(encoding='utf-8-sig'))
@@ -61,9 +67,7 @@ def read_dataset(path: Path) -> pd.DataFrame:
         except pd.errors.EmptyDataError as exc:
             raise ValueError(f'{path.name}: file rỗng') from exc
     elif suffix == '.json':
-        records = _read_json_records(path)
-        df = pd.json_normalize(records) if records else pd.DataFrame()   # JSON lồng nhau -> cột a.b
-        df = df.astype(object).map(_to_text)                              # cùng kiểu chuỗi như CSV
+        df = records_to_frame(_read_json_records(path))
     else:
         raise ValueError(f'{path.name}: chỉ hỗ trợ {SUPPORTED}')
     log.info('read %s: rows=%d columns=%d', path.name, len(df), df.shape[1])

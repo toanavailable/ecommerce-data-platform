@@ -1,0 +1,55 @@
+$ curl /health
+{"status":"ok"}
+
+$ curl -H "X-API-Key: training-key" "/orders?page=1&page_size=2"
+{
+    "page": 1,
+    "page_size": 2,
+    "total": 600,
+    "has_next": true,
+    "data": [
+        {
+            "order_id": "ORD005001",
+            "customer_id": "CUS000834",
+            "order_date": "2026-07-01T18:57:00+07:00",
+            "status": "completed",
+            "shipping_city": "Bac Ninh",
+            "channel": "mobile_app",
+            "order_total": "19156500.00",
+            "source_system": "ecommerce_api",
+            "created_at": "2026-07-01T18:57:00+07:00",
+            "updated_at": "2026-07-01T20:41:00+07:00"
+        },
+        {
+            "order_id": "ORD005002",
+            "customer_id": "CUS000635",
+            "order_date": "2026-07-01T20:47:00+07:00",
+            "status": "pending",
+            "shipping_city": "Vinh",
+            "channel": "web",
+            "order_total": "7092000.00",
+            "source_system": "ecommerce_api",
+            "created_at": "2026-07-01T20:47:00+07:00",
+            "updated_at": "2026-07-01T21:22:00+07:00"
+        }
+    ]
+}
+
+$ curl -H "X-API-Key: wrong" /orders
+{"detail":"Invalid API key"}  -> HTTP 401
+$ curl /orders   (không có key)
+{"detail":"Invalid API key"}  -> HTTP 401
+$ curl "/orders?updated_after=abc"
+{"detail":"updated_after must be ISO 8601"}  -> HTTP 400
+$ curl "/orders?page_size=501"
+  -> HTTP 422 (page_size t?i da 500)
+
+# total từng resource
+customers    total=100
+products     total=50
+orders       total=600
+order-items  total=1533
+payments     total=536
+
+# updated_after (strict >): orders có updated_at > 2026-07-01T20:00:00+07:00
+total = 199

@@ -1,0 +1,43 @@
+# RAW của run 1: data/raw/20261222T140214-eb295b
+./customers/page_0001.json
+./manifest.json
+./order-items/page_0001.json
+./order-items/page_0002.json
+./order-items/page_0003.json
+./order-items/page_0004.json
+./order-items/page_0005.json
+./order-items/page_0006.json
+./order-items/page_0007.json
+./order-items/page_0008.json
+./order-items/page_0009.json
+./order-items/page_0010.json
+./order-items/page_0011.json
+./order-items/page_0012.json
+./order-items/page_0013.json
+./order-items/page_0014.json
+./order-items/page_0015.json
+./order-items/page_0016.json
+./orders/page_0001.json
+./orders/page_0002.json
+./orders/page_0003.json
+./orders/page_0004.json
+./orders/page_0005.json
+./orders/page_0006.json
+./payments/page_0001.json
+./payments/page_0002.json
+./payments/page_0003.json
+./payments/page_0004.json
+./payments/page_0005.json
+./payments/page_0006.json
+./products/page_0001.json
+
+# manifest.json (rút gọn)
+customers    pages=  1 records=  100 total=100
+products     pages=  1 records=   50 total=50
+orders       pages=  6 records=  600 total=600
+order-items  pages= 16 records= 1533 total=1533
+payments     pages=  6 records=  536 total=536
+started_at 2026-12-22T07:02:14+00:00 finished_at 2026-12-22T07:02:14+00:00
+
+# order-items/page_0001.json (200 ký tự đầu, nguyên văn API)
+{"page":1,"page_size":100,"total":1533,"has_next":true,"data":[{"order_item_id":"ITM00012718","order_id":"ORD005001","product_id":"PRD000343","quantity":1,"unit_price":"6980000.00","discount_amount":"

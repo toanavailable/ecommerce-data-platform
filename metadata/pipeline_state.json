@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "resources": {
+    "customers": {
+      "watermark_updated_at": "2026-07-01T02:59:00+00:00",
+      "last_run_id": "20261222T140222-ac0d50",
+      "last_success_at": "2026-12-22T07:02:23+00:00",
+      "records_last_run": 0
+    },
+    "products": {
+      "watermark_updated_at": "2026-07-01T03:40:00+00:00",
+      "last_run_id": "20261222T140222-ac0d50",
+      "last_success_at": "2026-12-22T07:02:23+00:00",
+      "records_last_run": 0
+    },
+    "orders": {
+      "watermark_updated_at": "2026-07-01T18:44:00+00:00",
+      "last_run_id": "20261222T140222-ac0d50",
+      "last_success_at": "2026-12-22T07:02:23+00:00",
+      "records_last_run": 0
+    },
+    "order_items": {
+      "watermark_updated_at": "2026-07-01T15:59:00+00:00",
+      "last_run_id": "20261222T140222-ac0d50",
+      "last_success_at": "2026-12-22T07:02:23+00:00",
+      "records_last_run": 0
+    },
+    "payments": {
+      "watermark_updated_at": "2026-07-01T20:22:00+00:00",
+      "last_run_id": "20261222T140222-ac0d50",
+      "last_success_at": "2026-12-22T07:02:23+00:00",
+      "records_last_run": 0
+    }
+  }
+}

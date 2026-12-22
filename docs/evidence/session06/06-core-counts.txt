@@ -1,0 +1,20 @@
+# CORE trước khi ingest
+      t      |   n   | dup_pk 
+-------------+-------+--------
+ customers   |  1000 |      0
+ products    |   500 |      0
+ orders      |  5000 |      0
+ order_items | 12717 |      0
+ payments    |  4517 |      0
+(5 rows)
+
+# CORE sau 4 lần chạy (dup_pk phải = 0)
+      t      |   n   | dup_pk 
+-------------+-------+--------
+ customers   |  1050 |      0
+ products    |   520 |      0
+ orders      |  5600 |      0
+ order_items | 14250 |      0
+ payments    |  5053 |      0
+(5 rows)
+
