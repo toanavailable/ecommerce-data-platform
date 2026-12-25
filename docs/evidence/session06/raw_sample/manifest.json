@@ -1,0 +1,204 @@
+{
+  "run_id": "20261222T140214-eb295b",
+  "started_at": "2026-12-22T07:02:14+00:00",
+  "api_url": "http://localhost:8000",
+  "page_size": 100,
+  "resources": {
+    "customers": {
+      "endpoint": "customers",
+      "updated_after": null,
+      "pages": 1,
+      "records": 100,
+      "total": 100,
+      "files": [
+        {
+          "file": "customers/page_0001.json",
+          "records": 100,
+          "sha256": "5ca68537ec98908e55a0ddb8ec4dc085d2c706c001d7bb004f47614b4de47c10"
+        }
+      ]
+    },
+    "products": {
+      "endpoint": "products",
+      "updated_after": null,
+      "pages": 1,
+      "records": 50,
+      "total": 50,
+      "files": [
+        {
+          "file": "products/page_0001.json",
+          "records": 50,
+          "sha256": "2d59469e3a6ec729bfac07dea990445d32d87f3e00286bb220bbc9867cc3cb94"
+        }
+      ]
+    },
+    "orders": {
+      "endpoint": "orders",
+      "updated_after": null,
+      "pages": 6,
+      "records": 600,
+      "total": 600,
+      "files": [
+        {
+          "file": "orders/page_0001.json",
+          "records": 100,
+          "sha256": "6ca9dcc629cb5251dc34de4e52138ff21f379945a3518b46b36938f92c9057c6"
+        },
+        {
+          "file": "orders/page_0002.json",
+          "records": 100,
+          "sha256": "ca55f825ba8695eef7a68270e42074e878ceffae1378439b9d7f8c7e4f800ce5"
+        },
+        {
+          "file": "orders/page_0003.json",
+          "records": 100,
+          "sha256": "6b6a123a5299507b083118bca60c0f9c901e5a02cf83383842f813c8ebeef9fe"
+        },
+        {
+          "file": "orders/page_0004.json",
+          "records": 100,
+          "sha256": "43e3ffa9ac9bc025aa30bdde37ff7903d38b28f91e23c7bb343ea37eb4918359"
+        },
+        {
+          "file": "orders/page_0005.json",
+          "records": 100,
+          "sha256": "9675030970541cecfc9203d873203ee0f25e99a7b2b504de38881d3da275cb68"
+        },
+        {
+          "file": "orders/page_0006.json",
+          "records": 100,
+          "sha256": "8b1b0fcfb974913102a4838e321e032d715a9d08c05aab3c486f8d32986cf864"
+        }
+      ]
+    },
+    "order_items": {
+      "endpoint": "order-items",
+      "updated_after": null,
+      "pages": 16,
+      "records": 1533,
+      "total": 1533,
+      "files": [
+        {
+          "file": "order-items/page_0001.json",
+          "records": 100,
+          "sha256": "c2efbd5f4ad41f114f551699085e3fe8bd6fd52b80c36b28505c71ec4ae9ddc7"
+        },
+        {
+          "file": "order-items/page_0002.json",
+          "records": 100,
+          "sha256": "85b4fee61b92147e78b36a8e8c691f0ef294047f7745be6d35636349cea83833"
+        },
+        {
+          "file": "order-items/page_0003.json",
+          "records": 100,
+          "sha256": "39199c2d5b1fbc8b029cd85a0773d0abf44d78251514fd0318f81b8700ec932d"
+        },
+        {
+          "file": "order-items/page_0004.json",
+          "records": 100,
+          "sha256": "ec4228b2d3ee2833d033a22534f6598a20f6ff8e4da0766bcaa0b223446ddd2a"
+        },
+        {
+          "file": "order-items/page_0005.json",
+          "records": 100,
+          "sha256": "5cc61adc131366d6c1387b264c10f61a32e429bc42c08eec30bd81c8a78a0cd6"
+        },
+        {
+          "file": "order-items/page_0006.json",
+          "records": 100,
+          "sha256": "e3c48019c21f7c181274ae0ce22e613aae71981693b5001fcc941578f6b4df30"
+        },
+        {
+          "file": "order-items/page_0007.json",
+          "records": 100,
+          "sha256": "dea7fa3e1faf613afae5647421feb720c5f560734166dc900c40f0b1f371576e"
+        },
+        {
+          "file": "order-items/page_0008.json",
+          "records": 100,
+          "sha256": "a09e9a36943bd797daeaeace60a2d18ccb62505a584945e66deeec79ec34e5d6"
+        },
+        {
+          "file": "order-items/page_0009.json",
+          "records": 100,
+          "sha256": "83f473cdcfdc1e00310d84b0479a95c94be4e1712c869709e15ac6b466ef7ec2"
+        },
+        {
+          "file": "order-items/page_0010.json",
+          "records": 100,
+          "sha256": "53d1e0adc03dd1a368d276d2e823459e7cb6ad5f8b4dac29c48649a0089b3672"
+        },
+        {
+          "file": "order-items/page_0011.json",
+          "records": 100,
+          "sha256": "ad8c48951ce5e82867e8771fdfef496ddf7b5379feff0124b486652a4aa88c8e"
+        },
+        {
+          "file": "order-items/page_0012.json",
+          "records": 100,
+          "sha256": "70b533f4cbf8d4d9e0ac3a1e82bef2048696407a56c23ec597040ea495b4e2de"
+        },
+        {
+          "file": "order-items/page_0013.json",
+          "records": 100,
+          "sha256": "c23d7614550101bba4bacb756521832e2b438292ece20022a1f8043b788054e0"
+        },
+        {
+          "file": "order-items/page_0014.json",
+          "records": 100,
+          "sha256": "9757831686ab527bdb224cf453274906789f8cd97c6b54a6d5dbb8db3493217a"
+        },
+        {
+          "file": "order-items/page_0015.json",
+          "records": 100,
+          "sha256": "9f0750e0214e1950d9381f6249a92bbbcc0afae34b8f32b07cf0798b7efb996f"
+        },
+        {
+          "file": "order-items/page_0016.json",
+          "records": 33,
+          "sha256": "57b2aab179354a7b8f7a9892bd84a7f5d87d5f69eda7ad622431f9d3cab96879"
+        }
+      ]
+    },
+    "payments": {
+      "endpoint": "payments",
+      "updated_after": null,
+      "pages": 6,
+      "records": 536,
+      "total": 536,
+      "files": [
+        {
+          "file": "payments/page_0001.json",
+          "records": 100,
+          "sha256": "4cfc852a95d3fb2ca8b021a1f2f9d2558348de7a4c6f2c61ddd907be79c5e92e"
+        },
+        {
+          "file": "payments/page_0002.json",
+          "records": 100,
+          "sha256": "a4483fbef3762b5677de211639689ef773e3f511fb286a2dec44aad578f89c1f"
+        },
+        {
+          "file": "payments/page_0003.json",
+          "records": 100,
+          "sha256": "a4548967ac61529180d8fdd4c2716ebd722ca758679e8b5296ba065ba7351945"
+        },
+        {
+          "file": "payments/page_0004.json",
+          "records": 100,
+          "sha256": "74d54fdff29639f0f30502881e8fba1442b4eb796f73244976c3afea27bb0372"
+        },
+        {
+          "file": "payments/page_0005.json",
+          "records": 100,
+          "sha256": "6d03528fcc6f9d63ce85f3165514cc9e6c8ee36852bdfeb09552e571c4689793"
+        },
+        {
+          "file": "payments/page_0006.json",
+          "records": 36,
+          "sha256": "5fe9919b4fe2faab8152baaa46a945ff7e407cfff5ae94644a22f765a0b78ab4"
+        }
+      ]
+    }
+  },
+  "finished_at": "2026-12-22T07:02:14+00:00"
+}

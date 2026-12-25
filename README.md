@@ -58,7 +58,7 @@ ecommerce-data-platform/
 │   ├── extract_files.py            # Lab 5: đọc CSV/JSON, profile
 │   ├── transform.py                # Lab 5: normalize text/email/enum/numeric/datetime
 │   ├── ingest_files.py             # Lab 5: chạy cả batch -> data/staging + report
-│   ├── api_client.py               # Lab 6: API key, timeout, retry có giới hạn, pagination
+│   ├── api_client.py               # Lab 6: API key, timeout (connect/read), retry có giới hạn + Retry-After, pagination
 │   ├── load_postgres.py            # Lab 6: upsert ON CONFLICT ... DO UPDATE (idempotent)
 │   ├── state.py                    # Lab 6: watermark metadata/pipeline_state.json
 │   ├── ingest_api.py               # Lab 6: API -> RAW -> normalize -> upsert core -> watermark
@@ -112,7 +112,7 @@ python -m venv .venv
 source .venv/Scripts/activate          # Windows Git Bash; PowerShell: .venv\Scripts\Activate.ps1; Linux/macOS: .venv/bin/activate
 pip install -r requirements.txt
 python -m src.ingest_files              # đọc data/incremental/day_2026-07-01 -> data/staging, log ở logs/pipeline.log
-python -m pytest -q                     # 28 test (Lab 5 + Lab 6)
+python -m pytest -q                     # 30 test (Lab 5 + Lab 6)
 ```
 
 Lab 6 (cần postgres + mock-api; nạp batch API ngày 01/07 vào core):

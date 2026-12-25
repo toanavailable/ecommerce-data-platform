@@ -3,18 +3,20 @@ platform win32 -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\Lenovo\D
 cachedir: .pytest_cache
 rootdir: C:\Users\Lenovo\Downloads\02_Du_an\Chapter_1_data_foundation\session-01-submission\ecommerce-data-platform
 plugins: anyio-4.16.0
-collecting ... collected 11 items
+collecting ... collected 13 items
 
-tests/test_session06.py::test_pagination_until_has_next_false PASSED     [  9%]
-tests/test_session06.py::test_updated_after_is_sent PASSED               [ 18%]
-tests/test_session06.py::test_total_mismatch_raises PASSED               [ 27%]
-tests/test_session06.py::test_missing_has_next_raises PASSED             [ 36%]
-tests/test_session06.py::test_wrong_key_401_no_retry PASSED              [ 45%]
-tests/test_session06.py::test_transient_errors_retried_then_success PASSED [ 54%]
-tests/test_session06.py::test_retry_is_bounded PASSED                    [ 63%]
-tests/test_session06.py::test_watermark_only_moves_forward PASSED        [ 72%]
-tests/test_session06.py::test_watermark_unchanged_when_no_records PASSED [ 81%]
-tests/test_session06.py::test_dedupe_keeps_latest_version PASSED         [ 90%]
+tests/test_session06.py::test_pagination_until_has_next_false PASSED     [  7%]
+tests/test_session06.py::test_updated_after_is_sent PASSED               [ 15%]
+tests/test_session06.py::test_total_mismatch_raises PASSED               [ 23%]
+tests/test_session06.py::test_missing_has_next_raises PASSED             [ 30%]
+tests/test_session06.py::test_wrong_key_401_no_retry PASSED              [ 38%]
+tests/test_session06.py::test_transient_errors_retried_then_success PASSED [ 46%]
+tests/test_session06.py::test_retry_is_bounded PASSED                    [ 53%]
+tests/test_session06.py::test_429_waits_retry_after_seconds PASSED       [ 61%]
+tests/test_session06.py::test_retry_after_parsing PASSED                 [ 69%]
+tests/test_session06.py::test_watermark_only_moves_forward PASSED        [ 76%]
+tests/test_session06.py::test_watermark_unchanged_when_no_records PASSED [ 84%]
+tests/test_session06.py::test_dedupe_keeps_latest_version PASSED         [ 92%]
 tests/test_session06.py::test_copy_values PASSED                         [100%]
 
-============================= 11 passed in 1.35s ==============================
+============================= 13 passed in 1.75s ==============================

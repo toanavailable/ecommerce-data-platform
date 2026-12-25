@@ -25,9 +25,9 @@ API (5 endpoint, cha trước con)
 | Bước trong lab | Cách làm | Minh chứng |
 |---|---|---|
 | 1. Khám phá API | `/health`, key đúng/sai, `page`, `page_size` (tối đa 500), `updated_after` (so sánh `>`) | [`06-api-explore.txt`](06-api-explore.txt) |
-| 2. HTTP client | `X-API-Key` từ `.env`, `timeout=10`, `raise_for_status`; retry tối đa 3 lần (chờ 0.5s, 1s, 2s) chỉ với timeout / mất kết nối / 429 / 5xx; 401, 400, 404 dừng ngay | [`06-errors.txt`](06-errors.txt), test retry trong [`06-pytest.txt`](06-pytest.txt) |
+| 2. HTTP client | `X-API-Key` từ `.env`, timeout tách `(connect=3.05s, read=10s)`, `raise_for_status`; retry tối đa 3 lần (chờ 0.5s, 1s, 2s, hoặc đúng `Retry-After` của server, tối đa 60s) chỉ với timeout / mất kết nối / 429 / 5xx; 401, 400, 404 dừng ngay | [`06-errors.txt`](06-errors.txt), test retry trong [`06-pytest.txt`](06-pytest.txt) |
 | 3. Pagination | Lặp tới `has_next=false`; số record lấy được phải bằng `total`; chặn tối đa 10.000 trang | [`06-run1-full.txt`](06-run1-full.txt): 1 + 1 + 6 + 16 + 6 trang |
-| 4. RAW first | Ghi từng trang ngay khi nhận, trước normalize; `manifest.json` không chứa API key | [`06-raw-artifacts.txt`](06-raw-artifacts.txt) |
+| 4. RAW first | Ghi từng trang ngay khi nhận, trước normalize; `manifest.json` không chứa API key | [`06-raw-artifacts.txt`](06-raw-artifacts.txt), RAW mẫu thật: [`raw_sample/`](raw_sample/README.md) |
 | 5. Upsert | COPY vào bảng tạm → `INSERT ... ON CONFLICT (pk) DO UPDATE ... WHERE t.updated_at <= EXCLUDED.updated_at AND (cột) IS DISTINCT FROM (cột mới)` | [`06-run1-full.txt`](06-run1-full.txt) |
 | 6. Idempotency | Chạy lại cùng API và nạp lại đúng RAW run 1: 0 insert, 0 update, số dòng core không đổi | [`06-run2-rerun.txt`](06-run2-rerun.txt), [`06-run3-replay-raw.txt`](06-run3-replay-raw.txt), [`06-core-counts.txt`](06-core-counts.txt) |
 | 7. Checkpoint | Watermark `max(updated_at)` từng resource trong [`metadata/pipeline_state.json`](../../../metadata/pipeline_state.json) | [`06-run4-incremental.txt`](06-run4-incremental.txt): 0 record mới |
@@ -42,7 +42,7 @@ API (5 endpoint, cha trước con)
 | order_items | 12,717 | +1,533 → 14,250 | 0 / 0 | 0 / 0 | 0 record | 0 |
 | payments | 4,517 | +536 → 5,053 | 0 / 0 | 0 / 0 | 0 record | 0 |
 
-(0 / 0 = 0 insert / 0 update.) RAW của run 1: `data/raw/20261222T140214-eb295b/` (30 trang + manifest; `data/raw/` không commit).
+(0 / 0 = 0 insert / 0 update.) RAW của run 1: `data/raw/20261222T140214-eb295b/` (30 trang + manifest; `data/raw/` không commit, bản chép mẫu nằm ở [`raw_sample/`](raw_sample/README.md)).
 
 Sau khi nạp, chạy lại `sql/student/04_data_mart.sql`: mart Lab 4 vẫn **15/15 PASS**
 (14,250 item, 5,600 order; revenue completed 52,445,273,000 = 48,077,944,000 cũ + 4,367,329,000 ngày 01/07).
@@ -53,7 +53,7 @@ Sau khi nạp, chạy lại `sql/student/04_data_mart.sql`: mart Lab 4 vẫn **1
 |---|---|
 | API sai key trả lỗi; code xử lý exception rõ ràng | HTTP 401 → `ApiError`, log `ERROR`, exit 1, không retry. Thiếu key trong `.env` cũng báo rõ |
 | Pagination lấy đủ records | 100 / 50 / 600 / 1,533 / 536 = `total` của API |
-| Có RAW JSON artifact | 30 file `page_NNNN.json` nguyên văn + `manifest.json` |
+| Có RAW JSON artifact | 30 file `page_NNNN.json` nguyên văn + `manifest.json`; mẫu đẩy lên Git ở [`raw_sample/`](raw_sample/README.md), sha256 khớp manifest |
 | Rerun không tạo duplicate PK | Trùng PK = 0; số dòng core giữ nguyên sau run 2, 3, 4 |
 
 ## Đã thử thêm (trên database tạm `lab6_test`, đã xóa)

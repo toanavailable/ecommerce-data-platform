@@ -16,8 +16,9 @@ from src.load_postgres import _to_copy_value, dedupe_latest
 
 
 class FakeResponse:
-    def __init__(self, status=200, payload=None):
+    def __init__(self, status=200, payload=None, headers=None):
         self.status_code = status
+        self.headers = headers or {}
         self._payload = payload
         self.text = json.dumps(payload) if payload is not None else 'error'
 
@@ -58,7 +59,7 @@ def test_pagination_until_has_next_false(fake_api):
     records = api.fetch_all_pages('orders', page_size=2)
     assert [r['id'] for r in records] == [1, 2, 3, 4, 5]
     assert [c['params']['page'] for c in calls] == [1, 2, 3]
-    assert all(c['timeout'] == 10 for c in calls)                    # luôn có timeout
+    assert all(c['timeout'] == (3.05, 10) for c in calls)            # luôn có timeout (connect, read)
 
 
 def test_updated_after_is_sent(fake_api):
@@ -105,6 +106,25 @@ def test_retry_is_bounded(fake_api):
     with pytest.raises(api.ApiError, match='hết 3 lần retry'):
         api.fetch_all_pages('orders', max_retries=3)
     assert len(calls) == 4                                            # 1 lần đầu + 3 lần retry
+
+
+def test_429_waits_retry_after_seconds(fake_api, monkeypatch):
+    calls, queue = fake_api
+    waits = []
+    monkeypatch.setattr(api.time, 'sleep', waits.append)
+    queue += [FakeResponse(429, headers={'Retry-After': '7'}), FakeResponse(503),
+              page(1, [{'id': 1}], 1, False)]
+    assert api.fetch_all_pages('orders', max_retries=3) == [{'id': 1}]
+    assert waits == [7.0, 1.0]           # lần 1 theo server; lần 2 không có header -> backoff 0.5*2
+
+
+def test_retry_after_parsing():
+    assert api.retry_after_seconds(FakeResponse(429, headers={'Retry-After': '3600'})) == api.MAX_RETRY_AFTER
+    assert api.retry_after_seconds(FakeResponse(429, headers={'Retry-After': '-5'})) == 0.0
+    assert api.retry_after_seconds(FakeResponse(429, headers={'Retry-After': 'abc'})) is None
+    assert api.retry_after_seconds(FakeResponse(429)) is None
+    past = 'Wed, 21 Oct 2015 07:28:00 GMT'                            # HTTP-date đã qua -> không chờ
+    assert api.retry_after_seconds(FakeResponse(503, headers={'Retry-After': past})) == 0.0
 
 
 # ---------- Watermark ----------
