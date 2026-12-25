@@ -1,0 +1,48 @@
+# Blind profiling batch data/dirty/day_2026-07-02 (trước khi viết rule, chưa có manifest lỗi)
+
+== customers: rows=40 columns=10
+missing: {'full_name': 1}
+duplicate_rows: 0 | duplicate_keys: 1 ['CUS000003']
+parse_failures: -
+  status: {'active': 38, 'UNKNOWN': 1, 'inactive': 1}
+  email sai mẫu: ['not-an-email']
+
+== products: rows=30 columns=9
+missing: -
+duplicate_rows: 0 | duplicate_keys: 1 ['PRD000004']
+parse_failures: -
+  status: {'active': 27, 'inactive': 2, 'discontinued': 1}
+  unit_price: min=-1000.0 max=7391000.0 <0:1 =0:0
+  cost_price: min=111000.0 max=5655000.0 <0:0 =0:0
+
+== orders: rows=100 columns=10
+missing: -
+duplicate_rows: 0 | duplicate_keys: 1 ['ORD005004']
+parse_failures: {'order_date': 1}
+  order_date không parse được: ['bad-date']
+  status: {'completed': 57, 'confirmed': 15, 'shipped': 13, 'cancelled': 7, 'pending': 7, 'done': 1}
+  channel: {'social': 35, 'web': 34, 'mobile_app': 31}
+  order_total: min=396000.0 max=32749000.0 <0:0 =0:0
+
+== order_items: rows=220 columns=9
+missing: -
+duplicate_rows: 0 | duplicate_keys: 0 []
+parse_failures: -
+  unit_price: min=90000.0 max=7960000.0 <0:0 =0:0
+  quantity: min=0 max=2 <0:0 =0:1
+  discount_amount: min=-1.0 max=1472000.0 <0:1 =0:102
+
+== payments: rows=90 columns=9
+missing: -
+duplicate_rows: 0 | duplicate_keys: 0 []
+parse_failures: -
+  payment_status: {'success': 63, 'pending': 14, 'failed': 12, 'paid': 1}
+  payment_method: {'bank_transfer': 26, 'card': 26, 'cash': 20, 'e_wallet': 18}
+  amount: min=-500.0 max=32749000.0 <0:1 =0:0
+
+== FK không tìm thấy trong seed + batch 01/07 + batch này
+  products.category_id -> categories: ['CAT999']
+  orders.customer_id -> customers: ['CUS999999']
+  order_items.order_id -> orders: ['ORD999999']
+  order_items.product_id -> products: ['PRD999999']
+  payments.order_id -> orders: ['ORD999999']

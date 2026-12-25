@@ -1,0 +1,5 @@
+record_no,payment_id,order_id,payment_date,payment_method,payment_status,amount,source_system,created_at,updated_at,error_code,error_message
+1,PAY004518,ORD999999,2026-07-01T23:35:00+07:00,bank_transfer,success,19156500.00,ecommerce_api,2026-07-01T23:35:00+07:00,2026-07-01T23:35:00+07:00,MISSING_REFERENCE,order_id=ORD999999 không có trong orders
+2,PAY004519,ORD005002,2026-07-01T22:14:00+07:00,card,paid,7092000.00,ecommerce_api,2026-07-01T22:14:00+07:00,2026-07-01T22:14:00+07:00,INVALID_STATUS,"payment_status='paid' không thuộc ['failed', 'pending', 'refunded', 'success']"
+3,PAY004520,ORD005003,2026-07-01T15:51:00+07:00,e_wallet,success,-500,ecommerce_api,2026-07-01T15:51:00+07:00,2026-07-01T15:51:00+07:00,NEGATIVE_AMOUNT,amount=-500.00 < 0
+4,PAY004521,ORD005005,2025-01-01T00:00:00+07:00,bank_transfer,success,13172000.00,ecommerce_api,2026-07-01T09:54:00+07:00,2026-07-01T09:54:00+07:00,PAYMENT_BEFORE_ORDER,payment_date=2024-12-31T17:00:00+00:00 < order_date=2026-07-01T01:59:00+00:00

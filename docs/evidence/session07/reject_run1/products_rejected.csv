@@ -1,0 +1,5 @@
+record_no,product_id,category_id,product_name,unit_price,cost_price,status,source_system,created_at,updated_at,error_code,error_message
+1,PRD000001,CAT018,Product 001 Note,-1000,700000.00,active,daily_file,2025-09-17T08:00:00+07:00,2026-07-01T08:01:00+07:00,NEGATIVE_PRICE,"unit_price=-1,000.00 < 0"
+2,PRD000002,CAT999,Product 002 Far,178500.00,111000.00,active,daily_file,2025-08-23T08:00:00+07:00,2026-07-01T08:02:00+07:00,MISSING_REFERENCE,category_id=CAT999 không có trong categories
+3,PRD000004,CAT012,Product 003 Physical,6061000.00,4665000.00,active,daily_file,2025-06-20T08:00:00+07:00,2026-07-01T08:03:00+07:00,DUPLICATE_ID,"product_id=PRD000004 xuất hiện 2 lần với nội dung khác nhau, không tự chọn"
+4,PRD000004,CAT019,Product 004 Degree,6080000.00,3623000.00,inactive,daily_file,2025-06-07T08:00:00+07:00,2026-07-01T08:04:00+07:00,DUPLICATE_ID,"product_id=PRD000004 xuất hiện 2 lần với nội dung khác nhau, không tự chọn"

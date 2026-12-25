@@ -1,0 +1,4 @@
+2026-12-25T21:49:27+0700 | INFO    | dq | run 20261225T214927-281e1b start: input=<thư mục tạm>/schema_bad (bản sao batch dirty, xóa cột orders.order_total) load=True
+2026-12-25T21:49:27+0700 | ERROR   | dq | run thất bại: ValueError: schema không đạt, dừng run trước khi load: orders: thiếu cột bắt buộc ['order_total'] (có: ['order_id', 'customer_id', 'order_date', 'status', 'shipping_city', 'channel', 'source_system', 'created_at', 'updated_at'])
+EXIT=1
+core.orders trước=5090 sau=5090

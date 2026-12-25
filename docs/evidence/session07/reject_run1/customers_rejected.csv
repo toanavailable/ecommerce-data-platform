@@ -1,0 +1,6 @@
+record_no,customer_id,full_name,email,phone,city,customer_segment,status,source_system,created_at,updated_at,error_code,error_message
+1,CUS000001,Glenda Crosby,not-an-email,0955750088,Can Tho,Gold,active,daily_file,2025-11-05T15:02:00+07:00,2026-07-01T08:01:00+07:00,INVALID_EMAIL,email='not-an-email' sai định dạng
+2,CUS000003,Andrea Bernard,user0002@example.com,0918497333,Can Tho,Silver,active,daily_file,2025-01-15T08:34:00+07:00,2026-07-01T08:02:00+07:00,DUPLICATE_ID,"customer_id=CUS000003 xuất hiện 2 lần với nội dung khác nhau, không tự chọn"
+3,CUS000003,Patrick Johnson,user0003@example.com,0944125945,Hanoi,Platinum,active,daily_file,2025-03-12T17:29:00+07:00,2026-07-01T08:03:00+07:00,DUPLICATE_ID,"customer_id=CUS000003 xuất hiện 2 lần với nội dung khác nhau, không tự chọn"
+4,CUS000004,,user0004@example.com,0922058255,Hai Phong,Gold,active,daily_file,2025-03-22T23:35:00+07:00,2026-07-01T08:04:00+07:00,MISSING_REQUIRED,thiếu full_name
+5,CUS000005,Justin Frey,user0005@example.com,0943463313,Da Nang,Gold,UNKNOWN,daily_file,2025-09-05T13:28:00+07:00,2026-07-01T08:05:00+07:00,INVALID_STATUS,"status='UNKNOWN' không thuộc ['active', 'inactive']"

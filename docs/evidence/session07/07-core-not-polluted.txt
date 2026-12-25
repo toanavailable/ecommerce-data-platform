@@ -1,0 +1,16 @@
+                   kiem_tra                    |      gia_tri_core      
+-----------------------------------------------+------------------------
+ CUS000001 email                               | user0001@example.com
+ CUS000004 full_name                           | Linda Martin
+ CUS000005 status                              | active
+ PRD000001 unit_price                          | 1039500.00
+ PRD000002 category_id                         | CAT013
+ ORD005001 customer_id                         | CUS000834
+ ORD005002 status                              | pending
+ ITM00012718 quantity                          | 1
+ PAY004519 payment_status                      | failed
+ PAY004520 amount                              | 14082500.00
+ PAY004521 payment_date                        | 2026-07-01 02:54:00+00
+ core có CUS999999/ORD999999/PRD999999/CAT999? | 0 dòng
+(12 rows)
+

@@ -1,0 +1,9 @@
+    bang     | so_dong | trung_pk 
+-------------+---------+----------
+ customers   |    1050 |        0
+ products    |     520 |        0
+ orders      |    5600 |        0
+ order_items |   14250 |        0
+ payments    |    5053 |        0
+(5 rows)
+

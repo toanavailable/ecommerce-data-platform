@@ -1,0 +1,46 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\Lenovo\Downloads\02_Du_an\Chapter_1_data_foundation\session-01-submission\ecommerce-data-platform\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Lenovo\Downloads\02_Du_an\Chapter_1_data_foundation\session-01-submission\ecommerce-data-platform
+plugins: anyio-4.16.0
+collecting ... collected 37 items
+
+tests/test_validators_public.py::test_bad_email_rejected PASSED          [  2%]
+tests/test_validators_public.py::test_negative_price_rejected PASSED     [  5%]
+tests/test_validators_public.py::test_quantity_zero_rejected PASSED      [  8%]
+tests/test_validators_public.py::test_valid_customer_passes PASSED       [ 10%]
+tests/test_session07.py::test_invalid_email PASSED                       [ 13%]
+tests/test_session07.py::test_missing_required_field[None] PASSED        [ 16%]
+tests/test_session07.py::test_missing_required_field[] PASSED            [ 18%]
+tests/test_session07.py::test_missing_required_field[   ] PASSED         [ 21%]
+tests/test_session07.py::test_missing_required_field[null] PASSED        [ 24%]
+tests/test_session07.py::test_missing_required_field[N/A] PASSED         [ 27%]
+tests/test_session07.py::test_duplicate_id_conflicting_rows_both_quarantined PASSED [ 29%]
+tests/test_session07.py::test_exact_duplicate_row_keeps_one PASSED       [ 32%]
+tests/test_session07.py::test_negative_price PASSED                      [ 35%]
+tests/test_session07.py::test_invalid_quantity[0] PASSED                 [ 37%]
+tests/test_session07.py::test_invalid_quantity[-1] PASSED                [ 40%]
+tests/test_session07.py::test_invalid_quantity[1.5] PASSED               [ 43%]
+tests/test_session07.py::test_invalid_quantity[abc] PASSED               [ 45%]
+tests/test_session07.py::test_negative_discount PASSED                   [ 48%]
+tests/test_session07.py::test_discount_greater_than_gross PASSED         [ 51%]
+tests/test_session07.py::test_invalid_order_status PASSED                [ 54%]
+tests/test_session07.py::test_invalid_channel PASSED                     [ 56%]
+tests/test_session07.py::test_negative_payment_amount PASSED             [ 59%]
+tests/test_session07.py::test_invalid_payment_status PASSED              [ 62%]
+tests/test_session07.py::test_bad_date PASSED                            [ 64%]
+tests/test_session07.py::test_format_noise_is_fixed_not_rejected PASSED  [ 67%]
+tests/test_session07.py::test_multiple_errors_on_one_row_and_raw_values_kept PASSED [ 70%]
+tests/test_session07.py::test_id_format_only_when_enabled PASSED         [ 72%]
+tests/test_session07.py::test_updated_before_created PASSED              [ 75%]
+tests/test_session07.py::test_input_equals_valid_plus_rejected_and_index_kept PASSED [ 78%]
+tests/test_session07.py::test_schema_missing_column_raises PASSED        [ 81%]
+tests/test_session07.py::test_schema_ok_with_header_noise PASSED         [ 83%]
+tests/test_session07.py::test_missing_references PASSED                  [ 86%]
+tests/test_session07.py::test_order_customer_and_product_category_reference PASSED [ 89%]
+tests/test_session07.py::test_payment_before_order PASSED                [ 91%]
+tests/test_session07.py::test_duplicate_email_against_core PASSED        [ 94%]
+tests/test_session07.py::test_report_invariant_and_file PASSED           [ 97%]
+tests/test_session07.py::test_report_rejects_broken_invariant PASSED     [100%]
+
+============================= 37 passed in 1.05s ==============================

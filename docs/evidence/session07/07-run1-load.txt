@@ -1,0 +1,24 @@
+2026-12-25T21:50:18+0700 | INFO    | dq | run 20261225T215018-cf7dbf start: input=data/dirty/day_2026-07-02 load=True
+2026-12-25T21:50:18+0700 | INFO    | extract | read customers_daily.csv: rows=40 columns=10
+2026-12-25T21:50:18+0700 | INFO    | extract | read products_daily.csv: rows=30 columns=9
+2026-12-25T21:50:18+0700 | INFO    | extract | read orders_daily.csv: rows=100 columns=10
+2026-12-25T21:50:18+0700 | INFO    | extract | read order_items_daily.csv: rows=220 columns=9
+2026-12-25T21:50:18+0700 | INFO    | extract | read payments_daily.json: rows=90 columns=9
+2026-12-25T21:50:18+0700 | INFO    | dq | customers: input=40 valid=35 rejected=5 errors={'DUPLICATE_ID': 2, 'INVALID_EMAIL': 1, 'MISSING_REQUIRED': 1, 'INVALID_STATUS': 1}
+2026-12-25T21:50:18+0700 | INFO    | dq | products: input=30 valid=26 rejected=4 errors={'DUPLICATE_ID': 2, 'NEGATIVE_PRICE': 1, 'MISSING_REFERENCE': 1}
+2026-12-25T21:50:18+0700 | INFO    | dq | orders: input=100 valid=95 rejected=5 errors={'DUPLICATE_ID': 2, 'MISSING_REFERENCE': 1, 'INVALID_STATUS': 1, 'BAD_DATE': 1}
+2026-12-25T21:50:18+0700 | INFO    | dq | order_items: input=220 valid=216 rejected=4 errors={'MISSING_REFERENCE': 2, 'INVALID_QUANTITY': 1, 'NEGATIVE_DISCOUNT': 1}
+2026-12-25T21:50:18+0700 | INFO    | dq | payments: input=90 valid=86 rejected=4 errors={'MISSING_REFERENCE': 1, 'INVALID_STATUS': 1, 'NEGATIVE_AMOUNT': 1, 'PAYMENT_BEFORE_ORDER': 1}
+2026-12-25T21:50:18+0700 | INFO    | load | upsert core.customers: in=35 inserted=0 updated=0 unchanged=35
+2026-12-25T21:50:18+0700 | INFO    | load | upsert core.products: in=26 inserted=0 updated=0 unchanged=26
+2026-12-25T21:50:18+0700 | INFO    | load | upsert core.orders: in=95 inserted=0 updated=0 unchanged=95
+2026-12-25T21:50:19+0700 | INFO    | load | upsert core.order_items: in=216 inserted=0 updated=0 unchanged=216
+2026-12-25T21:50:19+0700 | INFO    | load | upsert core.payments: in=86 inserted=0 updated=0 unchanged=86
+2026-12-25T21:50:19+0700 | INFO    | dq | run 20261225T215018-cf7dbf done in 0.49s: reject -> data/reject/20261225T215018-cf7dbf, report -> reports/dq/dq_report_20261225T215018-cf7dbf.csv
+    dataset  input  valid  rejected  valid_rate  inserted  updated  unchanged  inserted_or_updated         top_error                                                                  error_counts  invariant_ok
+  customers     40     35         5      0.8750         0        0         35                    0      DUPLICATE_ID            DUPLICATE_ID=2;INVALID_EMAIL=1;INVALID_STATUS=1;MISSING_REQUIRED=1          True
+   products     30     26         4      0.8667         0        0         26                    0      DUPLICATE_ID                           DUPLICATE_ID=2;MISSING_REFERENCE=1;NEGATIVE_PRICE=1          True
+     orders    100     95         5      0.9500         0        0         95                    0      DUPLICATE_ID                DUPLICATE_ID=2;BAD_DATE=1;INVALID_STATUS=1;MISSING_REFERENCE=1          True
+order_items    220    216         4      0.9818         0        0        216                    0 MISSING_REFERENCE                    MISSING_REFERENCE=2;INVALID_QUANTITY=1;NEGATIVE_DISCOUNT=1          True
+   payments     90     86         4      0.9556         0        0         86                    0    INVALID_STATUS INVALID_STATUS=1;MISSING_REFERENCE=1;NEGATIVE_AMOUNT=1;PAYMENT_BEFORE_ORDER=1          True
+EXIT=0

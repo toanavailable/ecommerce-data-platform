@@ -16,6 +16,7 @@ SOURCES (CSV/JSON/API) -> RAW -> STAGING -> CORE (PostgreSQL OLTP) -> MART -> AN
 | Session 04 – Lab 4 | Sales Data Mart: star schema, load, KPI, đối soát OLTP ↔ mart ([`labs/session_04.md`](labs/session_04.md)) | ✅ | [`docs/evidence/session04/`](docs/evidence/session04/README.md), [`docs/data_mart_design.md`](docs/data_mart_design.md), [`reports/session04_sales_mart.md`](reports/session04_sales_mart.md) |
 | Session 05 – Lab 5 | Python: đọc CSV/JSON, profiling, normalize, config `.env`, logging ([`labs/session_05.md`](labs/session_05.md)) | ✅ | [`docs/evidence/session05/`](docs/evidence/session05/README.md), [`reports/session05_profile.csv`](reports/session05_profile.csv) |
 | Session 06 – Lab 6 | REST API: retry, pagination, RAW first, upsert idempotent, watermark ([`labs/session_06.md`](labs/session_06.md)) | ✅ | [`docs/evidence/session06/`](docs/evidence/session06/README.md), [`metadata/pipeline_state.json`](metadata/pipeline_state.json) |
+| Session 07 – Lab 7 | Data Quality: schema, business rules, cross-table integrity, duplicate PK quarantine, valid/reject split, DQ report ([`labs/session_07.md`](labs/session_07.md)) | ✅ | [`docs/evidence/session07/`](docs/evidence/session07/README.md), [`reports/dq/`](reports/dq/) |
 | Session 01 – Bài tập MD01-B1 | Thiết kế 7 bảng, setup, reflection | ✅ (tag `session-01-homework`) | [`docs/evidence/README.md`](docs/evidence/README.md) |
 
 ## Cấu trúc repository
@@ -50,8 +51,9 @@ ecommerce-data-platform/
 ├── data/
 │   ├── seed/                       # Seed chính thức của khóa học (lab_02.zip)
 │   ├── incremental/day_2026-07-01/ # Batch file ngày 01/07 (lab_05.zip), chỉ đọc
-│   └── raw/  staging/  reject/     # raw/<run_id>/ (Lab 6), staging/<dataset>_clean.csv (Lab 5); không commit
-├── reports/                        # Kết quả + nhận xét Lab 2, 3, 4; profile Lab 5
+│   ├── dirty/day_2026-07-02/       # Batch bẩn ngày 02/07 (lab_07.zip), chỉ đọc
+│   └── raw/  staging/  reject/     # raw/<run_id>/ (Lab 6), staging/ (Lab 5), reject/<run_id>/ (Lab 7); không commit
+├── reports/                        # Kết quả + nhận xét Lab 2, 3, 4; profile Lab 5; dq/ DQ report từng run (Lab 7)
 ├── src/                            # Python pipeline (Buổi 5–8), copy từ starter/src
 │   ├── config.py                   # Lab 5: đọc .env, đường dẫn, không hard-code secret
 │   ├── logger.py                   # Lab 5: log console + logs/pipeline.log
@@ -62,10 +64,13 @@ ecommerce-data-platform/
 │   ├── load_postgres.py            # Lab 6: upsert ON CONFLICT ... DO UPDATE (idempotent)
 │   ├── state.py                    # Lab 6: watermark metadata/pipeline_state.json
 │   ├── ingest_api.py               # Lab 6: API -> RAW -> normalize -> upsert core -> watermark
-│   └── …                           # validators, quality_report, refresh_mart, pipeline (Buổi 7–8, còn TODO)
+│   ├── validators/                 # Lab 7: schema_validator, business_validator, integrity_validator, common
+│   ├── quality_report.py           # Lab 7: DQ report + invariant Input = Valid + Rejected
+│   ├── validate_batch.py           # Lab 7: validate -> reject/<run_id>/ -> upsert valid -> reports/dq/
+│   └── …                           # refresh_mart, pipeline (Buổi 8, còn TODO)
 ├── mock_api/                       # Mock REST API của khóa học (lab_06.zip)
 ├── starter/src/                    # Code khởi đầu của khóa học (giữ nguyên để đối chiếu)
-├── tests/test_session05.py, test_session06.py  # pytest Lab 5, Lab 6
+├── tests/                          # pytest Lab 5, 6, 7 (+ test_validators_public.py của đề)
 ├── metadata/pipeline_state.json   # Lab 6: watermark từng resource
 ├── logs/
 ├── docker-compose.yml              # postgres:16 (ecommerce-postgres) + mock-api (các buổi sau)
@@ -112,7 +117,7 @@ python -m venv .venv
 source .venv/Scripts/activate          # Windows Git Bash; PowerShell: .venv\Scripts\Activate.ps1; Linux/macOS: .venv/bin/activate
 pip install -r requirements.txt
 python -m src.ingest_files              # đọc data/incremental/day_2026-07-01 -> data/staging, log ở logs/pipeline.log
-python -m pytest -q                     # 30 test (Lab 5 + Lab 6)
+python -m pytest -q                     # 67 test (Lab 5 + Lab 6 + Lab 7)
 ```
 
 Lab 6 (cần postgres + mock-api; nạp batch API ngày 01/07 vào core):
@@ -122,6 +127,15 @@ docker compose up -d --build postgres mock-api
 python -m src.ingest_api                # full: API -> data/raw/<run_id>/ -> upsert core -> metadata/pipeline_state.json
 python -m src.ingest_api                # chạy lại: 0 insert, 0 update
 python -m src.ingest_api --incremental  # chỉ record có updated_at > watermark
+```
+
+Lab 7 (cần postgres có seed + batch 01/07 của Lab 6):
+
+```bash
+docker compose up -d postgres
+python -m src.validate_batch --no-load  # chỉ validate: data/reject/<run_id>/ + reports/dq/
+python -m src.validate_batch            # validate + upsert phần valid vào core
+python -m pytest -q tests/test_validators_public.py
 ```
 
 > Sau Lab 6, core có thêm dữ liệu ngày 01/07 (orders 5,600). Muốn quay về đúng seed của Lab 2–4: `bash scripts/bootstrap.sh`.
